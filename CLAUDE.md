@@ -1,0 +1,28 @@
+# ExtraccionCVs (proyecto de la clase de PLN)
+
+Extracción y estructuración de CVs en PDF con tres rutas: reglas (`extraccion/reglas.py`), LLM local (`extraccion/local_llm.py`) y LLM por API (Claude Haiku 5.5, respuestas ya guardadas). El reporte principal es `AVANCES.md`.
+
+## Alcance
+
+- Desde el 10 de noviembre de 2026 es **solo un proyecto de la clase**. Está separado de la tesis (`C:\Projects\Maestria\TrabajoTerminal`): no mezclar código, datos ni resultados entre los dos.
+- Antes vivía en `C:\Projects\Maestria\ExploracionYExposicion\ExtraccionCVs`. Algunos documentos anteriores (`EXPERIMENTO_*.md`, `REVISION_RESULTADOS.md`) todavía mencionan la base de Necodex y la tesis: son historia, no el alcance actual.
+
+## Reglas
+
+- **No llamar a la API de Anthropic**, ni siquiera una prueba de conexión, salvo que el usuario lo pida explícitamente. Se evalúa sin conexión con las respuestas de `salidas/respuestas/`.
+- **No abrir `.env`** (tiene la clave de API).
+- **`CVs_Necodex/` son CVs reales sin anonimizar** y `salidas/` contiene sus datos. No mostrar datos personales en respuestas ni documentos: referirse a los CVs como `nec_01`–`nec_22` y reportar solo cifras agregadas. Para ejemplos, usar CVs de Kaggle.
+- `scripts_by_necodex/` y `Notas/` son material interno de Necodex: no van en git.
+- Descargas (modelos, binarios, OCR): pedir permiso con el archivo, la fuente y el tamaño.
+
+## Entorno
+
+- `uv` con Python 3.14, en `.venv`: `uv sync`, y `uv run python -m extraccion.<módulo>`.
+- La ruta local usa llama.cpp y Qwen3.5-9B (Q6_K y su proyector de visión) en `C:\Users\MasterHDXD\llm\`, fuera de AppData a propósito (el sandbox de Claude Desktop redirige AppData). RTX 5060 Ti de 16 GB. Servidor: `uv run python -m extraccion.local_llm --servidor`. Detenerlo al terminar.
+
+## Evaluación
+
+- **Kaggle** (`extraccion/kaggle_report.py`): exactitud real contra el HTML, en 60 archivos de 5 formatos (`extraccion/kaggle_variants.py`).
+- **CVs reales** (`extraccion/score.py`): acuerdo con una clave de Claude Opus 5.5 (`salidas/respuestas/referencia/`, prompt v3.2), **sin revisión humana**. No presentarlo como exactitud. La clasificación cambia según la clave (`referencia_v3`, `referencia_v31`).
+- Todos los brazos se puntúan con la misma limpieza en código (`clean_extraction`).
+- El ruido entre corridas idénticas llega a ~6 puntos en "completamente correcta".

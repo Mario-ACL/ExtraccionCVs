@@ -1,0 +1,191 @@
+# Avances del proyecto: de CV en PDF a datos estructurados con PLN
+
+**Proyecto de la clase de Procesamiento de Lenguaje Natural** · Corte al 10 de noviembre de 2026
+**Pregunta:** ¿qué tan bien se puede extraer, de forma automática y barata, la información de un CV en PDF (secciones, experiencia laboral, educación, idiomas, habilidades…) en CVs reales y variados?
+
+---
+
+## 1. Resumen
+
+Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres rutas de solución**:
+1. **Reglas** (PLN tradicional, sin LLM);
+2. **un LLM local** (Qwen3.5-9B en la GPU de la PC);
+3. **un LLM por API** (Claude Haiku 5.5).
+
+| | Reglas (sin LLM) | LLM local (Qwen3.5-9B) | LLM por API (Haiku 5.5, v3.3) |
+|---|---|---|---|
+| Kaggle, 40 PDFs digitales: puestos completamente correctos (exactitud real) | 80.0 % | 93.7 % | **97.4 %** |
+| Kaggle, los 60 archivos (incluye escaneos y fotos) | 52.2 % (sin OCR) | 92.4 % | **97.6 %** |
+| 22 CVs reales: experiencias completamente correctas (acuerdo con la clave) | 4.3 % | 67.8 % | **91.2 / 89.6 %** |
+| 22 CVs reales: texto del CV capturado | 52.4 % | 94.9 % | **96.9 %** |
+| Segundos por CV (mediana) | **0.3** | 76 | 26 |
+| Costo por CV | **$0** | **$0** (GPU local) | $0.006 ($0.003 por lote) |
+| ¿Los datos salen de la PC? | No | No | Sí (requiere autorización) |
+
+![Kaggle por formato](docs/graficas/kaggle_por_formato.png)
+
+**Conclusiones:**
+- **El LLM por API es el más exacto en todos los formatos**, incluidos escaneos, fotos de celular, dos columnas y CVs en español. Es barato: unos $13 por lote para 4,236 CVs.
+- **El LLM local de 9B queda cerca en CVs limpios** (93.7 % contra 97.4 %), pero se aleja en CVs reales (68 % contra ~90 %). Falla en separar puesto y empresa y en los diseños gráficos.
+- **Las reglas son instantáneas y gratuitas.** Funcionan en la plantilla uniforme de Kaggle (80 %), pero no aguantan la variedad de CVs reales (4 %) y no leen imágenes.
+- **Las cifras de los CVs reales son acuerdo con una clave hecha con Claude Opus 5.5, no exactitud real.** La clave no está revisada a mano. La exactitud real se midió en Kaggle, contra el HTML.
+
+## 2. Qué se construyó
+
+| Componente | Archivo | Qué hace |
+|---|---|---|
+| Muestra y referencias | `extraccion/sample.py` | Arma la muestra (22 CVs reales y 24 de Kaggle) y saca la referencia de Kaggle del HTML (secciones, puestos y fechas) |
+| Texto del PDF | `extraccion/pdf_text.py` | Extrae y limpia el texto (Unicode, caracteres privados, `(cid:N)`, espacios) |
+| Triage | `extraccion/triage.py` | Clasifica cada PDF: digital, escaneo o foto (va como imagen) o portafolio (solo las páginas del currículum) |
+| Esquema | `extraccion/schema.py` | JSON de toda la información del CV (19 campos: datos personales, contactos, experiencia, educación, idiomas, habilidades, certificaciones, proyectos…) validado con Pydantic |
+| Prompts | `extraccion/prompt.py` | Seis versiones (v1 a v3.3), de 1 a 19 mil caracteres, con contexto, etiquetas XML, reglas para casos difíciles, un ejemplo y una lista de revisión |
+| Limpieza determinista | `extraccion/schema.py` (`clean_extraction`), `extraccion/dates.py` | Gramática de fechas en español e inglés; saca los complementos del puesto y la empresa; nombres de idiomas en español; avisos para revisión |
+| Ruta de API | `extraccion/run.py`, `extraccion/batch.py`, `extraccion/arms.py` | Claude Haiku 5.5 con salida estructurada, en vivo o por lote |
+| Ruta local | `extraccion/local_llm.py` | Qwen3.5-9B (con visión) en llama.cpp, en la RTX 5060 Ti; nada sale de la PC |
+| Ruta de reglas | `extraccion/reglas.py` | Posición y estilo del texto, detector de columnas, léxico bilingüe de encabezados, rangos de fechas y patrones de línea |
+| Variantes de prueba | `extraccion/kaggle_variants.py` | 60 archivos en 5 formatos: original, traducido al español, escaneo, dos columnas y foto de celular, cada uno con su referencia exacta |
+| Evaluación | `extraccion/score.py`, `extraccion/kaggle_report.py`, `extraccion/evaluate.py` | Emparejamiento difuso de puestos, exactitud por campo, "completamente correcta", cobertura del texto y fugas de identificadores |
+| Gráficas | `extraccion/graficas.py` | Las figuras de este documento |
+
+## 3. Datos y cómo se mide
+
+| Conjunto | Tamaño | Referencia | Qué mide |
+|---|---|---|---|
+| CVs reales (muestra entregada por Necodex) | 22: 18 digitales, 3 escaneos y 1 portafolio de diseño | Una clave de respuestas hecha con Claude Opus 5.5 | **Acuerdo** con la clave, no exactitud real |
+| Resume Dataset (Kaggle) | 20 CVs base → 60 archivos en 5 formatos | El HTML del que se generaron los PDFs | **Exactitud real** (puesto, fechas y descripción; la empresa es un marcador genérico) |
+
+- **Experiencia completamente correcta:** puesto, empresa, inicio, fin y "actual" correctos, y la descripción al menos 90 % igual a la de la referencia. Los puestos se emparejan con similitud difusa.
+- **Cobertura:** proporción de las líneas del PDF que aparecen en algún campo de la extracción.
+- **Privacidad:** en los resultados solo hay cifras agregadas y los CVs se nombran `nec_01`–`nec_22`. Los números de identificación oficial (CURP, RFC, NSS) nunca se copian: solo se anota el tipo, y ninguna ruta copió alguno.
+
+## 4. Experimentos
+
+| # | Experimento | Pregunta | Resultado | Decisión |
+|---|---|---|---|---|
+| 1 | v1: texto contra PDF | ¿Conviene mandar el texto extraído o el PDF al modelo? | El PDF gana: 82.3 % contra 72.6 % en CVs reales y 95.9 % contra 90.7 % en Kaggle, a casi el mismo costo | Mandar el PDF |
+| 2 | v2: triage | ¿Qué hacer con los escaneos y los portafolios? | Mandar imágenes corrige los errores de la capa OCR ("Herrosilo" → "Hermosillo") y recortar el portafolio baja su entrada de 44K a 5K tokens | Triage por tipo de PDF |
+| 3 | Consistencia (C) | ¿Qué tan estable es el modelo entre corridas idénticas? | 97–98 % de los campos iguales en 3 corridas, pero "completamente correcta" varía hasta 6 puntos (82.1 %–88.0 %) | Diferencias de menos de ~6 puntos no son concluyentes |
+| 4 | Batch API (D) | ¿Sirve el procesamiento por lotes? | 22 de 22 en 3.2 minutos, a la mitad del precio | Lotes para volumen |
+| 5 | Punteros (E) | ¿Ahorra pedir la descripción como rangos de líneas? | No: es neutro en costo y falla en dos columnas | Descartado |
+| 6 | Empresas (G) | ¿Se pueden ligar las empresas a un catálogo? | 47 % ligadas, 37 % nuevas y 16 % ambiguas, por un catálogo duplicado | Deduplicar el catálogo antes |
+| 7 | Educación e idiomas (H) | ¿Cuesta agregar más campos? | +18 % de costo, sin dañar la experiencia | Ampliar el esquema |
+| 8 | v3: todo el CV | ¿Se puede extraer todo el CV? | La cobertura sube de 66 % a 96 %. Hubo que partir el esquema en 2 llamadas por el límite de gramática de la API | Esquema completo |
+| 9 | v3.1–v3.3: ingeniería de prompts | ¿Mejoran las reglas explícitas para los casos difíciles? | En Kaggle todas quedan entre 97.6 % y 98.3 %. En CVs reales cada versión gana con la clave hecha con sus propias convenciones (§6) | v3.3 + limpieza en código |
+| 10 | Limpieza en código | ¿Lo mecánico conviene resolverlo en código? | Equivale al esfuerzo alto: la v3.2 pasa de 85.6 % a 91.2 % | Adoptada para todas las rutas |
+| 11 | Esfuerzo de razonamiento (bajo / medio / alto) | ¿Más razonamiento mejora? | No de forma consistente después de la v3.2, y cuesta 50 % más y tarda el doble | Esfuerzo bajo |
+| 12 | Segunda pasada de revisión | ¿Revisar el borrador lo mejora? | Empeora: 79.2 % contra 84.6 % | Descartada |
+| 13 | Formatos difíciles (Kaggle) | ¿Funciona en español, escaneos, dos columnas y fotos? | Con la API: 95.9 %–100 % por formato | Robusto |
+| 14 | Ruta local | ¿Qué tan cerca queda un modelo de 9B en la PC? | 92.4 % en Kaggle y 67.8 % en CVs reales; 3 veces más lento que la API | Respaldo y comparación |
+| 15 | Razonamiento local | ¿El modo "thinking" ayuda al modelo local? | No: igual exactitud, 3 veces más lento y un tercio de las corridas se queda sin tokens | Descartado |
+| 16 | Ruta de reglas | ¿Qué tanto logra el PLN tradicional sin LLM? | 80.0 % en Kaggle digital y 4.3 % en CVs reales, en 0.3 s por CV | Línea base |
+
+## 5. Comparación de las tres rutas en CVs reales
+
+![Necodex, tres rutas](docs/graficas/necodex_tres_rutas.png)
+
+| Campo (acuerdo con la clave) | Reglas | LLM local | API (Haiku v3.3) |
+|---|---|---|---|
+| Puestos encontrados | 54.8 % | 96.0 % | 99.2 % |
+| Puesto correcto | 31.9 % | 88.4 % | 96.8 % |
+| Empresa correcta | 23.2 % | 76.9 % | 97.6 % |
+| Inicio correcto | 94.2 % | 100 % | 100 % |
+| Líneas de la descripción recuperadas | 77.2 % | 93.6 % | 94.9 % |
+| **Completamente correcta** | 4.3 % | 67.8 % | 91.2 % |
+
+**Errores típicos de cada ruta:**
+
+- **Reglas:**
+  - en CVs reales, cada diseño acomoda distinto el puesto, la empresa y las fechas, y las reglas confunden uno con otro;
+  - no detectan los puestos cuyas fechas tienen un formato no previsto;
+  - no leen escaneos ni fotos.
+- **LLM local:**
+  - deja la ciudad pegada a la empresa ("ResultsCX-Hermosillo, Son.");
+  - pone a la persona de contacto en lugar de la organización;
+  - invierte puesto y empresa en los diseños gráficos;
+  - en las fotos pierde fechas.
+- **API:**
+  - pocos casos de criterio: un bootcamp o un proyecto de investigación listados bajo "Experiencia" se quedan como experiencia;
+  - "Fin de proyecto" se toma como puesto vigente.
+
+## 6. Lo que se aprendió de la ingeniería de prompts
+
+![Haiku por versión](docs/graficas/haiku_versiones.png)
+
+- **Lo robusto:** pasar de pedir solo la experiencia a pedir todo el CV subió la cobertura del texto de 66 % a 97 %. En Kaggle, con su referencia independiente, todas las versiones del prompt rinden 97.6 %–98.3 % en todos los formatos.
+- **Lo que depende de la clave:**
+  - En CVs reales, cada versión del prompt queda arriba con la clave hecha con sus propias convenciones. Con la clave v3.2, la v3.3 da 91 % contra 84 % de la v2; con la clave v3 se invierte (87 % contra 90 %).
+  - Ni Opus coincide consigo mismo entre versiones del prompt: sus tres claves concuerdan solo 82–85 % entre sí.
+  - Conclusión: buena parte de lo que se "ganó" en los campos de experiencia es alineación con convenciones (por ejemplo, si "Team Lead / QA" es uno o dos puestos), no exactitud demostrada.
+- **Lo que no sirvió:** votar entre corridas, pedir la descripción como rangos de líneas, la segunda pasada y el esfuerzo alto.
+- **Lo que sí sirvió:** resolver en código lo que es mecánico (fechas, complementos del nombre, nombres de idiomas). Vale lo mismo que el esfuerzo alto, sin costo, y aplica igual a cualquier ruta.
+
+## 7. Costos y tiempos
+
+![Segundos por CV](docs/graficas/segundos_por_cv.png)
+
+| | Reglas | LLM local | Haiku v3.3 | Opus 5.5 (solo clave) |
+|---|---|---|---|---|
+| Tokens por CV (entrada / salida) | — | 11,200 / 3,000 | 30,400 / 6,200 | 29,700 / 5,600 |
+| Costo por CV | $0 | $0 | $0.0061 ($0.003 por lote) | $0.23 |
+| 4,236 CVs | Minutos | ~75–100 h de GPU | ~$13 por lote | ~$980 (no se usaría) |
+
+**Gasto total de API del proyecto:** ≈ $20.40, de ellos $14.65 en las tres claves de Opus. La ruta local y las reglas no gastaron nada.
+
+## 8. Avance contra los objetivos de la propuesta
+
+| Objetivo (propuesta, sección 2.2) | Estado | Evidencia o pendiente |
+|---|---|---|
+| 1. Extraer el texto en orden de lectura, incluidas dos columnas, con OCR solo donde falte | **Parcial** | Detector de columnas en la ruta de reglas (81.6 % en dos columnas). El triage manda los escaneos como imagen a los LLM. Falta el OCR local y la revisión manual del orden de lectura |
+| 2. Limpiar y anonimizar | **Parcial** | Limpieza de texto y detección de identificadores oficiales (ninguno se copia). Falta la anonimización de nombres, correos y teléfonos |
+| 3. Segmentar en secciones | **Cumplido** | Las tres rutas: F1 de secciones de 69 % (reglas), 96 % (local) y 98 % (API) |
+| 4. Estructurar la experiencia en JSON | **Cumplido** | Esquema validado, en las tres rutas, y además toda la información del CV |
+| 5. Almacenar y exportar | **Pendiente** | Hay JSON por CV; falta la base local (SQLite) |
+| 6. Medir calidad y costo | **Cumplido, con salvedad** | Exactitud real en Kaggle; acuerdo con una clave de Opus en CVs reales; costo y tiempo por CV en todas las rutas |
+
+## 9. Limitaciones
+
+- **La clave de los CVs reales no está revisada a mano.** Las cifras de Necodex son acuerdo con Opus, no exactitud.
+- **Muestras pequeñas:** 22 CVs reales y 10 archivos por formato en Kaggle (un puesto vale ~2 puntos por formato).
+- **Sobreajuste:**
+  - las reglas de los prompts v3.1–v3.3 y de la ruta de reglas se escribieron viendo errores en estos mismos CVs;
+  - hace falta un conjunto apartado que no se haya visto.
+- **Kaggle es una sola plantilla.** Sus variantes en español se tradujeron con Haiku, así que su referencia tampoco es del todo independiente de Claude.
+
+## 10. Próximos pasos
+
+1. **Revisar la clave a mano.** Es el paso que más incertidumbre quita (~2 días); las hojas de revisión ya están listas.
+2. **Conjunto de prueba apartado:** CVs de Kaggle no usados y, si es posible, CVs reales nuevos etiquetados a mano.
+3. **OCR local** (Tesseract o RapidOCR) para que las reglas y el LLM local lean escaneos y fotos, midiendo los errores de caracteres y palabras (CER/WER) contra el texto exacto de Kaggle.
+4. **Cascada:** reglas para lo mecánico, el LLM local para todo lo demás y la API solo para los CVs con avisos o diseños gráficos. Combina el costo cero con la exactitud de la API.
+5. **Mejorar la ruta local:**
+   - varios CVs en paralelo en la GPU (~2 veces más rápido);
+   - un modelo más grande que quepa en 16 GB.
+6. **Anonimización** con expresiones regulares y reconocimiento de entidades (NER), evaluada a mano.
+7. **Base local (SQLite) y un cuaderno de demostración** con un CV de Kaggle.
+
+## 11. Cómo reproducir
+
+Todo se puntúa sin llamar a ninguna API, con las respuestas guardadas en `salidas/` (excluida de git porque contiene datos de los CVs).
+
+```bash
+uv sync
+uv run python -m extraccion.reglas                                   # ruta de reglas (segundos)
+uv run python -m extraccion.local_llm --servidor                     # ruta local: servidor (dejarlo abierto)
+uv run python -m extraccion.local_llm --brazo local --fuente todas   # ruta local: los 82 archivos (~2 h)
+uv run python -m extraccion.score --brazos v2 v33 local reglas --dir-salida tres_rutas
+uv run python -m extraccion.kaggle_report --brazos v33 local reglas --pareadas v33 reglas
+uv run python -m extraccion.graficas
+```
+
+## Documentos de detalle
+
+| Documento | Contenido |
+|---|---|
+| `propuesta_proyecto.md` | Propuesta original de la clase |
+| `rutas_de_solucion.md` | Investigación de las cuatro rutas de solución |
+| `EXPERIMENTO_V1.md`, `EXPERIMENTO_V2.md`, `EXPERIMENTOS_API.md` | Primeros experimentos con la API |
+| `EXPERIMENTO_V3.md` | Extracción completa, ingeniería de prompts y formatos de Kaggle |
+| `EXPERIMENTO_LOCAL.md` | Ruta local contra la API |
+| `RESULTADOS_TODOS.md` | Tabla de todos los experimentos |
+| `PARAMETROS_Y_ESTADISTICAS.md` | Parámetros y estadísticas de cada etapa |
+| `REVISION_RESULTADOS.md` | Revisión crítica de los resultados |

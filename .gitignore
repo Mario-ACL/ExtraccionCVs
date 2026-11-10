@@ -1,0 +1,15 @@
+# Credenciales
+.env
+
+# Ambiente
+.venv/
+__pycache__/
+
+# Datos con información personal o pesados
+CVs_Necodex/
+CVs/
+salidas/
+
+# Material interno de Necodex
+scripts_by_necodex/
+Notas/

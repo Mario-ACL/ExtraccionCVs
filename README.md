@@ -1,0 +1,36 @@
+# ExtraccionCVs
+
+Proyecto de la clase de Procesamiento de Lenguaje Natural: extraer y estructurar la información de CVs en PDF (secciones, experiencia laboral, educación, idiomas, habilidades…) y comparar tres rutas de solución:
+
+| Ruta | Cómo funciona | Kaggle (40 PDFs digitales) | Segundos por CV |
+|---|---|---|---|
+| Reglas | Posición y estilo del texto, detector de columnas, léxico bilingüe de encabezados, gramática de fechas | 80.0 % | 0.3 |
+| LLM local | Qwen3.5-9B con visión en llama.cpp, en la GPU de la PC | 93.7 % | 76 |
+| LLM por API | Claude Haiku 5.5 con salida estructurada | 97.4 % | 26 |
+
+El reporte de avances, con todas las cifras, las salvedades y los próximos pasos, está en **[AVANCES.md](AVANCES.md)**.
+
+## Estructura
+
+| Carpeta o archivo | Contenido |
+|---|---|
+| `extraccion/` | El pipeline: muestra, triage, prompts, esquema, las tres rutas, la evaluación y las gráficas |
+| `docs/graficas/` | Figuras del reporte (solo cifras agregadas) |
+| `AVANCES.md` | Reporte de avances |
+| `propuesta_proyecto.md`, `rutas_de_solucion.md` | Propuesta e investigación de rutas |
+| `EXPERIMENTO_*.md`, `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
+| `CVs/`, `CVs_Necodex/`, `salidas/` | Datos y resultados; excluidos de git porque contienen información de los CVs |
+
+## Uso
+
+```bash
+uv sync
+uv run python -m extraccion.reglas                                     # ruta de reglas
+uv run python -m extraccion.local_llm --servidor                       # ruta local: servidor (dejarlo abierto)
+uv run python -m extraccion.local_llm --brazo local --fuente kaggle_prueba
+uv run python -m extraccion.kaggle_report --brazos v33 local reglas    # exactitud contra el HTML de Kaggle
+uv run python -m extraccion.score --brazos v33 local reglas            # acuerdo con la clave de Opus
+uv run python -m extraccion.graficas                                   # figuras de AVANCES.md
+```
+
+La ruta de API (`extraccion/run.py`, `extraccion/batch.py`) necesita una clave de Anthropic en `.env`; sus respuestas ya están guardadas en `salidas/respuestas/`.
