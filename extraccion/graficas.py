@@ -13,8 +13,6 @@ from collections import defaultdict
 from statistics import median
 
 import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from extraccion import config
@@ -144,6 +142,7 @@ def seconds_per_cv() -> None:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    matplotlib.use("Agg")  # sin ventana: solo escribe los PNG (al importar el módulo, p. ej. desde el cuaderno, no se toca)
     OUT.mkdir(parents=True, exist_ok=True)
     kaggle_by_format()
     necodex_three_routes()

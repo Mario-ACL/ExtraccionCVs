@@ -1,6 +1,6 @@
 # ExtraccionCVs (proyecto de la clase de PLN)
 
-Extracción y estructuración de CVs en PDF con tres rutas: reglas (`extraccion/reglas.py`), LLM local (`extraccion/local_llm.py`) y LLM por API (Claude Haiku 5.5, respuestas ya guardadas). El reporte principal es `AVANCES.md`.
+Extracción y estructuración de CVs en PDF con tres rutas: reglas (`extraccion/reglas.py`), LLM local (`extraccion/local_llm.py`) y LLM por API (Claude Haiku 5.5, respuestas ya guardadas). El reporte principal es `AVANCES.md`. La demostración es `demo_extraccion_cvs.ipynb` (funciones en `extraccion/demo.py`): solo muestra CVs de Kaggle y cifras agregadas de los reales, y se guarda ejecutado, con sus salidas.
 
 ## Alcance
 

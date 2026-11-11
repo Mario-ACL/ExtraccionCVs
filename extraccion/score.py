@@ -313,6 +313,54 @@ ROWS = [
 COUNT_KEYS = {"fugas_identificadores", "costo_por_cv", "tokens_salida_por_cv", "latencia_por_cv"}
 
 
+def score_arm(arm: str, reference: dict[str, dict], entries: dict[str, dict], clean: bool = True,
+              with_coverage: bool = True) -> tuple[dict, list[dict], list[dict]]:
+    """Puntúa un brazo contra la referencia: (resumen de métricas, filas por CV, líneas del PDF no cubiertas)."""
+    responses = load_responses(config.RESP_DIR, arm)
+    tally = Tally()
+    per_cv, uncovered = [], []
+    leaks, costs, outputs, latencies, scored = 0, [], [], [], 0
+    for cv_id, ref_record in sorted(reference.items()):
+        record = responses.get(cv_id)
+        if not record or not record.get("salida"):
+            continue
+        scored += 1
+        ref, pred = extraction_of(ref_record, clean), extraction_of(record, clean)
+        score_sections(tally, record["salida"]["secciones"], ref_record["salida"]["secciones"])
+        score_jobs(tally, pred["experiencias"], ref["experiencias"])
+        if pred["educacion"] is not None:
+            score_education(tally, pred["educacion"], ref["educacion"])
+            score_languages(tally, pred["idiomas"], ref["idiomas"])
+        if pred["datos_personales"] is not None:
+            score_full(tally, pred, ref)
+        lines = source_lines(entries[cv_id], ref_record) if with_coverage else None
+        if lines:
+            covered = coverage(lines, pred)
+            for line, ok in zip(lines, covered):
+                tally.hit("cobertura", ok)
+                if not ok:
+                    uncovered.append({"brazo": arm, "cv_id": cv_id, "linea": line})
+        leaks += len(OFFICIAL_ID.findall(" ".join(strings_in(record.get("completo") or record.get("salida")))))
+        costs.append(record.get("costo_usd", 0))
+        outputs.append(record.get("tokens_salida", 0))
+        if record.get("latencia_s"):
+            latencies.append(record["latencia_s"])
+        per_cv.append({"brazo": arm, "cv_id": cv_id, "experiencias_pred": len(pred["experiencias"]),
+                       "experiencias_ref": len(ref["experiencias"]),
+                       "costo_usd": record.get("costo_usd"), "error": record.get("error", "")})
+    result = tally.summary()
+    personal = [v for k, v in result.items() if k.startswith("dato_") and k != "dato_identificadores" and v is not None]
+    result.update(cvs=scored, datos_personales=mean(personal) if personal else None, fugas_identificadores=leaks,
+                  costo_por_cv=mean(costs) if costs else None, tokens_salida_por_cv=mean(outputs) if outputs else None,
+                  latencia_por_cv=mean(latencies) if latencies else None)
+    return result, per_cv, uncovered
+
+
+def load_reference(arm: str = config.REFERENCE_ARM, only: list[str] | None = None) -> dict[str, dict]:
+    """Las respuestas completas de una clave de referencia, opcionalmente solo de algunos CVs."""
+    return {cv: r for cv, r in load_responses(config.RESP_DIR, arm).items() if r.get("completo") and (not only or cv in only)}
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -327,8 +375,7 @@ def main() -> None:
     clean = not args.sin_limpieza
 
     entries = {e["cv_id"]: e for e in json.loads(config.MANIFEST.read_text(encoding="utf-8"))}
-    reference = {cv: r for cv, r in load_responses(config.RESP_DIR, args.referencia).items()
-                 if r.get("completo") and (not args.solo or cv in args.solo)}
+    reference = load_reference(args.referencia, args.solo)
     if not reference:
         sys.exit(f"Sin respuestas válidas en salidas/respuestas/{args.referencia}")
     out_dir = config.EVAL_DIR / (args.dir_salida or f"contra_{args.referencia}" + ("" if clean else "_sin_limpieza"))
@@ -337,43 +384,9 @@ def main() -> None:
     arms = [*args.brazos, args.referencia]  # la referencia contra sí misma da el techo de cobertura
     summary, per_cv, uncovered = {}, [], []
     for arm in arms:
-        responses = load_responses(config.RESP_DIR, arm)
-        tally = Tally()
-        leaks, costs, outputs, latencies, scored = 0, [], [], [], 0
-        for cv_id, ref_record in sorted(reference.items()):
-            record = responses.get(cv_id)
-            if not record or not record.get("salida"):
-                continue
-            scored += 1
-            ref, pred = extraction_of(ref_record, clean), extraction_of(record, clean)
-            score_sections(tally, record["salida"]["secciones"], ref_record["salida"]["secciones"])
-            score_jobs(tally, pred["experiencias"], ref["experiencias"])
-            if pred["educacion"] is not None:
-                score_education(tally, pred["educacion"], ref["educacion"])
-                score_languages(tally, pred["idiomas"], ref["idiomas"])
-            if pred["datos_personales"] is not None:
-                score_full(tally, pred, ref)
-            lines = source_lines(entries[cv_id], ref_record)
-            if lines:
-                covered = coverage(lines, pred)
-                for line, ok in zip(lines, covered):
-                    tally.hit("cobertura", ok)
-                    if not ok:
-                        uncovered.append({"brazo": arm, "cv_id": cv_id, "linea": line})
-            leaks += len(OFFICIAL_ID.findall(" ".join(strings_in(record.get("completo") or record.get("salida")))))
-            costs.append(record.get("costo_usd", 0))
-            outputs.append(record.get("tokens_salida", 0))
-            if record.get("latencia_s"):
-                latencies.append(record["latencia_s"])
-            per_cv.append({"brazo": arm, "cv_id": cv_id, "experiencias_pred": len(pred["experiencias"]),
-                           "experiencias_ref": len(ref["experiencias"]),
-                           "costo_usd": record.get("costo_usd"), "error": record.get("error", "")})
-        result = tally.summary()
-        personal = [v for k, v in result.items() if k.startswith("dato_") and k != "dato_identificadores" and v is not None]
-        result.update(cvs=scored, datos_personales=mean(personal) if personal else None, fugas_identificadores=leaks,
-                      costo_por_cv=mean(costs) if costs else None, tokens_salida_por_cv=mean(outputs) if outputs else None,
-                      latencia_por_cv=mean(latencies) if latencies else None)
-        summary[arm] = result
+        summary[arm], rows, missing = score_arm(arm, reference, entries, clean)
+        per_cv += rows
+        uncovered += missing
 
     (out_dir / "resumen.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     with open(out_dir / "por_cv.csv", "w", newline="", encoding="utf-8-sig") as fh:

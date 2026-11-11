@@ -10,6 +10,8 @@ Proyecto de la clase de Procesamiento de Lenguaje Natural: extraer y estructurar
 
 El reporte de avances, con todas las cifras, las salvedades y los próximos pasos, está en **[AVANCES.md](AVANCES.md)**.
 
+**Demostración:** [demo_extraccion_cvs.ipynb](demo_extraccion_cvs.ipynb) recorre los datos y su exploración, cada ruta y sus resultados. No llama a ninguna API ni necesita la GPU: las reglas corren en vivo y las rutas con LLM usan sus respuestas guardadas. Se abre en VS Code (o Jupyter) con el kernel del `.venv` del proyecto, después de `uv sync`.
+
 ## Estructura
 
 | Carpeta o archivo | Contenido |
@@ -17,6 +19,7 @@ El reporte de avances, con todas las cifras, las salvedades y los próximos paso
 | `extraccion/` | El pipeline: muestra, triage, prompts, esquema, las tres rutas, la evaluación y las gráficas |
 | `docs/graficas/` | Figuras del reporte (solo cifras agregadas) |
 | `AVANCES.md` | Reporte de avances |
+| `demo_extraccion_cvs.ipynb` | Cuaderno de demostración (sus funciones de apoyo están en `extraccion/demo.py`) |
 | `propuesta_proyecto.md`, `rutas_de_solucion.md` | Propuesta e investigación de rutas |
 | `EXPERIMENTO_*.md`, `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
 | `CVs/`, `CVs_Necodex/`, `salidas/` | Datos y resultados; excluidos de git porque contienen información de los CVs |

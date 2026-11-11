@@ -38,7 +38,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 | Texto del PDF | `extraccion/pdf_text.py` | Extrae y limpia el texto (Unicode, caracteres privados, `(cid:N)`, espacios) |
 | Triage | `extraccion/triage.py` | Clasifica cada PDF: digital, escaneo o foto (va como imagen) o portafolio (solo las páginas del currículum) |
 | Esquema | `extraccion/schema.py` | JSON de toda la información del CV (19 campos: datos personales, contactos, experiencia, educación, idiomas, habilidades, certificaciones, proyectos…) validado con Pydantic |
-| Prompts | `extraccion/prompt.py` | Seis versiones (v1 a v3.3), de 1 a 19 mil caracteres, con contexto, etiquetas XML, reglas para casos difíciles, un ejemplo y una lista de revisión |
+| Prompts | `extraccion/prompt.py` | Seis versiones (v1 a v3.3), de 2.5 a 19 mil caracteres, con contexto, etiquetas XML, reglas para casos difíciles, un ejemplo y una lista de revisión |
 | Limpieza determinista | `extraccion/schema.py` (`clean_extraction`), `extraccion/dates.py` | Gramática de fechas en español e inglés; saca los complementos del puesto y la empresa; nombres de idiomas en español; avisos para revisión |
 | Ruta de API | `extraccion/run.py`, `extraccion/batch.py`, `extraccion/arms.py` | Claude Haiku 5.5 con salida estructurada, en vivo o por lote |
 | Ruta local | `extraccion/local_llm.py` | Qwen3.5-9B (con visión) en llama.cpp, en la RTX 5060 Ti; nada sale de la PC |
@@ -46,6 +46,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 | Variantes de prueba | `extraccion/kaggle_variants.py` | 60 archivos en 5 formatos: original, traducido al español, escaneo, dos columnas y foto de celular, cada uno con su referencia exacta |
 | Evaluación | `extraccion/score.py`, `extraccion/kaggle_report.py`, `extraccion/evaluate.py` | Emparejamiento difuso de puestos, exactitud por campo, "completamente correcta", cobertura del texto y fugas de identificadores |
 | Gráficas | `extraccion/graficas.py` | Las figuras de este documento |
+| Demostración | `demo_extraccion_cvs.ipynb`, `extraccion/demo.py` | Cuaderno que recorre los datos, la exploración, las tres rutas y los resultados, sin llamar a ninguna API |
 
 ## 3. Datos y cómo se mide
 
@@ -113,7 +114,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 
 - **Lo robusto:** pasar de pedir solo la experiencia a pedir todo el CV subió la cobertura del texto de 66 % a 97 %. En Kaggle, con su referencia independiente, todas las versiones del prompt rinden 97.6 %–98.3 % en todos los formatos.
 - **Lo que depende de la clave:**
-  - En CVs reales, cada versión del prompt queda arriba con la clave hecha con sus propias convenciones. Con la clave v3.2, la v3.3 da 91 % contra 84 % de la v2; con la clave v3 se invierte (87 % contra 90 %).
+  - En CVs reales, el orden de las versiones del prompt cambia según la clave contra la que se miden. Con la clave v3.2, la v3.3 da 91 % contra 84 % de la v2; con la clave v3 se invierte (87 % contra 90 %).
   - Ni Opus coincide consigo mismo entre versiones del prompt: sus tres claves concuerdan solo 82–85 % entre sí.
   - Conclusión: buena parte de lo que se "ganó" en los campos de experiencia es alineación con convenciones (por ejemplo, si "Team Lead / QA" es uno o dos puestos), no exactitud demostrada.
 - **Lo que no sirvió:** votar entre corridas, pedir la descripción como rangos de líneas, la segunda pasada y el esfuerzo alto.
@@ -161,7 +162,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
    - varios CVs en paralelo en la GPU (~2 veces más rápido);
    - un modelo más grande que quepa en 16 GB.
 6. **Anonimización** con expresiones regulares y reconocimiento de entidades (NER), evaluada a mano.
-7. **Base local (SQLite) y un cuaderno de demostración** con un CV de Kaggle.
+7. **Base local (SQLite).** El cuaderno de demostración ya está hecho: `demo_extraccion_cvs.ipynb`.
 
 ## 11. Cómo reproducir
 
