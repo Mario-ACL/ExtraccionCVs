@@ -1,6 +1,6 @@
 # Avances del proyecto: de CV en PDF a datos estructurados con PLN
 
-**Proyecto de la clase de Procesamiento de Lenguaje Natural** · Corte al 10 de noviembre de 2026
+**Proyecto de la clase de Procesamiento de Lenguaje Natural** · Corte al 15 de noviembre de 2026
 **Pregunta:** ¿qué tan bien se puede extraer, de forma automática y barata, la información de un CV en PDF (secciones, experiencia laboral, educación, idiomas, habilidades…) en CVs reales y variados?
 
 ---
@@ -27,7 +27,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 **Conclusiones:**
 - **El LLM por API es el más exacto en todos los formatos**, incluidos escaneos, fotos de celular, dos columnas y CVs en español. Es barato: unos $13 por lote para 4,236 CVs.
 - **El LLM local de 9B queda cerca en CVs limpios** (93.7 % contra 97.4 %), pero se aleja en CVs reales (68 % contra ~90 %). Falla en separar puesto y empresa y en los diseños gráficos.
-- **Las reglas son instantáneas y gratuitas.** Funcionan en la plantilla uniforme de Kaggle (80 %), pero no aguantan la variedad de CVs reales (4 %) y no leen imágenes.
+- **Las reglas son instantáneas y gratuitas.** Funcionan en la plantilla uniforme de Kaggle (80 %) y se sostienen en los 2,460 CVs de Kaggle que no se vieron al escribirlas (81 %, experimento 17). No aguantan la variedad de CVs reales (4 %) y no leen imágenes.
 - **Las cifras de los CVs reales son acuerdo con una clave hecha con Claude Opus 5.5, no exactitud real.** La clave no está revisada a mano. La exactitud real se midió en Kaggle, contra el HTML.
 
 ## 2. Qué se construyó
@@ -45,6 +45,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 | Ruta de reglas | `extraccion/reglas.py` | Posición y estilo del texto, detector de columnas, léxico bilingüe de encabezados, rangos de fechas y patrones de línea |
 | Variantes de prueba | `extraccion/kaggle_variants.py` | 60 archivos en 5 formatos: original, traducido al español, escaneo, dos columnas y foto de celular, cada uno con su referencia exacta |
 | Evaluación | `extraccion/score.py`, `extraccion/kaggle_report.py`, `extraccion/evaluate.py` | Emparejamiento difuso de puestos, exactitud por campo, "completamente correcta", cobertura del texto y fugas de identificadores |
+| Evaluación de las reglas | `extraccion/reglas_kaggle.py`, `extraccion/reglas_ablacion.py` | Las reglas en los 2,484 CVs de Kaggle (particiones de desarrollo y prueba), el primer error de cada puesto, la ablación de cada componente y el barrido de parámetros |
 | Gráficas | `extraccion/graficas.py` | Las figuras de este documento |
 | Demostración | `demo_extraccion_cvs.ipynb`, `extraccion/demo.py` | Cuaderno que recorre los datos, la exploración, las tres rutas y los resultados, sin llamar a ninguna API |
 
@@ -54,6 +55,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 |---|---|---|---|
 | CVs reales (muestra entregada por Necodex) | 22: 18 digitales, 3 escaneos y 1 portafolio de diseño | Una clave de respuestas hecha con Claude Opus 5.5 | **Acuerdo** con la clave, no exactitud real |
 | Resume Dataset (Kaggle) | 20 CVs base → 60 archivos en 5 formatos | El HTML del que se generaron los PDFs | **Exactitud real** (puesto, fechas y descripción; la empresa es un marcador genérico) |
+| Resume Dataset (Kaggle), completo | 2,484 CVs: 24 vistos, 1,223 de desarrollo y 1,237 de prueba | El HTML | Exactitud real de la ruta de reglas fuera de la muestra (experimento 17) |
 
 - **Experiencia completamente correcta:** puesto, empresa, inicio, fin y "actual" correctos, y la descripción al menos 90 % igual a la de la referencia. Los puestos se emparejan con similitud difusa.
 - **Cobertura:** proporción de las líneas del PDF que aparecen en algún campo de la extracción.
@@ -79,6 +81,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 | 14 | Ruta local | ¿Qué tan cerca queda un modelo de 9B en la PC? | 92.4 % en Kaggle y 67.8 % en CVs reales; 3 veces más lento que la API | Respaldo y comparación |
 | 15 | Razonamiento local | ¿El modo "thinking" ayuda al modelo local? | No: igual exactitud, 3 veces más lento y un tercio de las corridas se queda sin tokens | Descartado |
 | 16 | Ruta de reglas | ¿Qué tanto logra el PLN tradicional sin LLM? | 80.0 % en Kaggle digital y 4.3 % en CVs reales, en 0.3 s por CV | Línea base |
+| 17 | Reglas en todo Kaggle y ablación | ¿El 80 % se sostiene en CVs no vistos? ¿Qué aporta cada regla? | 80.6 % (desarrollo) y 81.1 % (prueba) en 2,460 CVs no vistos. Lo que más aporta es la posición: el cargo arriba de las fechas (16.6 puntos), buscar solo en experiencia (9.3) y la sangría (5.6). Las principales causas de error son corregibles: encabezados falsos, líneas mezcladas y años dentro de oraciones | Ver `EXPERIMENTO_REGLAS.md` |
 
 ## 5. Comparación de las tres rutas en CVs reales
 
@@ -149,20 +152,21 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 - **Muestras pequeñas:** 22 CVs reales y 10 archivos por formato en Kaggle (un puesto vale ~2 puntos por formato).
 - **Sobreajuste:**
   - las reglas de los prompts v3.1–v3.3 y de la ruta de reglas se escribieron viendo errores en estos mismos CVs;
-  - hace falta un conjunto apartado que no se haya visto.
+  - para la ruta de reglas ya hay un conjunto apartado: 81.1 % en 1,237 CVs de prueba de Kaggle, contra 84.5 % en los 20 originales del banco (`EXPERIMENTO_REGLAS.md`). Para los LLM falta.
 - **Kaggle es una sola plantilla.** Sus variantes en español se tradujeron con Haiku, así que su referencia tampoco es del todo independiente de Claude.
 
 ## 10. Próximos pasos
 
-1. **Revisar la clave a mano.** Es el paso que más incertidumbre quita (~2 días); las hojas de revisión ya están listas.
-2. **Conjunto de prueba apartado:** CVs de Kaggle no usados y, si es posible, CVs reales nuevos etiquetados a mano.
-3. **OCR local** (Tesseract o RapidOCR) para que las reglas y el LLM local lean escaneos y fotos, midiendo los errores de caracteres y palabras (CER/WER) contra el texto exacto de Kaggle.
-4. **Cascada:** reglas para lo mecánico, el LLM local para todo lo demás y la API solo para los CVs con avisos o diseños gráficos. Combina el costo cero con la exactitud de la API.
-5. **Mejorar la ruta local:**
+1. **Ruta de reglas (sugerencia del asesor):** aplicar las cinco correcciones del análisis de errores, medir cada una en desarrollo y todas juntas una sola vez en prueba. Después, un clasificador de líneas aprendido con las etiquetas del HTML de Kaggle, para comparar reglas escritas a mano con reglas aprendidas (`EXPERIMENTO_REGLAS.md` §4).
+2. **Revisar la clave a mano.** Es el paso que más incertidumbre quita (~2 días); las hojas de revisión ya están listas.
+3. **Conjunto de prueba apartado** para los LLM y, si es posible, CVs reales nuevos etiquetados a mano. Para las reglas ya está hecho en Kaggle.
+4. **OCR local** (Tesseract o RapidOCR) para que las reglas y el LLM local lean escaneos y fotos, midiendo los errores de caracteres y palabras (CER/WER) contra el texto exacto de Kaggle.
+5. **Cascada:** reglas para lo mecánico, el LLM local para todo lo demás y la API solo para los CVs con avisos o diseños gráficos. Combina el costo cero con la exactitud de la API.
+6. **Mejorar la ruta local:**
    - varios CVs en paralelo en la GPU (~2 veces más rápido);
    - un modelo más grande que quepa en 16 GB.
-6. **Anonimización** con expresiones regulares y reconocimiento de entidades (NER), evaluada a mano.
-7. **Base local (SQLite).** El cuaderno de demostración ya está hecho: `demo_extraccion_cvs.ipynb`.
+7. **Anonimización** con expresiones regulares y reconocimiento de entidades (NER), evaluada a mano.
+8. **Base local (SQLite).** El cuaderno de demostración ya está hecho: `demo_extraccion_cvs.ipynb`.
 
 ## 11. Cómo reproducir
 
@@ -175,6 +179,8 @@ uv run python -m extraccion.local_llm --servidor                     # ruta loca
 uv run python -m extraccion.local_llm --brazo local --fuente todas   # ruta local: los 82 archivos (~2 h)
 uv run python -m extraccion.score --brazos v2 v33 local reglas --dir-salida tres_rutas
 uv run python -m extraccion.kaggle_report --brazos v33 local reglas --pareadas v33 reglas
+uv run python -m extraccion.reglas_kaggle                            # reglas en los 2,484 CVs de Kaggle (~2 min)
+uv run python -m extraccion.reglas_ablacion                          # ablación y barrido de parámetros (~5 min)
 uv run python -m extraccion.graficas
 ```
 
@@ -187,6 +193,7 @@ uv run python -m extraccion.graficas
 | `EXPERIMENTO_V1.md`, `EXPERIMENTO_V2.md`, `EXPERIMENTOS_API.md` | Primeros experimentos con la API |
 | `EXPERIMENTO_V3.md` | Extracción completa, ingeniería de prompts y formatos de Kaggle |
 | `EXPERIMENTO_LOCAL.md` | Ruta local contra la API |
+| `EXPERIMENTO_REGLAS.md` | Ruta de reglas en todo Kaggle: generalización, análisis de errores y ablación |
 | `RESULTADOS_TODOS.md` | Tabla de todos los experimentos |
 | `PARAMETROS_Y_ESTADISTICAS.md` | Parámetros y estadísticas de cada etapa |
 | `REVISION_RESULTADOS.md` | Revisión crítica de los resultados |

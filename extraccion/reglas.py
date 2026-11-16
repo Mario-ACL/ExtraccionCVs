@@ -15,8 +15,13 @@ Pasos:
    línea sin las fechas y de las líneas vecinas, con un léxico de cargos, sufijos de empresas y separadores
    ("Empresa - Ciudad, Estado"). La descripción son las líneas siguientes hasta el próximo puesto o sección.
 
+Cada idea del método es un componente que se puede apagar (COMPONENTES), para medir cuánto aporta
+(extraccion.reglas_ablacion). Las palabras se pueden leer una vez (read_pages) y reusar (extract_pages): leerlas con
+pdfplumber es casi todo el tiempo de la ruta.
+
 Las respuestas se guardan en salidas/respuestas/reglas/ con el formato de los demás brazos (solo secciones y
-experiencia), así que se puntúan con extraccion.score y extraccion.kaggle_report.
+experiencia), así que se puntúan con extraccion.score y extraccion.kaggle_report. La evaluación en los 2,484 CVs
+de Kaggle está en extraccion.reglas_kaggle.
 
 Uso: uv run python -m extraccion.reglas [--fuente necodex|kaggle_prueba|todas] [--solo CV_ID ...]
 """
@@ -43,6 +48,21 @@ HEADER_MATCH = 88
 MAX_HEADER_WORDS = 5
 MAX_ANCHOR_WORDS = 16
 BULLET = re.compile(r"^[\s•●▪■◦‣·∙○◆►✓✔\-*]+")
+WORD_KEYS = ("text", "x0", "x1", "top", "fontname", "size")
+
+# Componentes del método. Todos van encendidos en la ruta; la ablación los apaga uno por uno.
+COMPONENTES = {
+    "solo_experiencia": True,       # los puestos se buscan solo en las secciones de experiencia; apagado, en todo el CV
+    "columnas": True,               # detector de columnas (split_columns); apagado, la página se lee en una sola columna
+    "encabezado_difuso": True,      # encabezados con similitud >= HEADER_MATCH; apagado, solo la frase exacta del léxico
+    "encabezado_con_estilo": True,  # línea destacada que empieza con un encabezado ("EXPERIENCIA LABORAL Y PROFESIONAL")
+    "fecha_sola": True,             # una fecha sola en una línea corta también es ancla, no solo un rango
+    "linea_arriba": True,           # el cargo puede ir en la línea de arriba de las fechas
+    "lexico_cargos": True,          # léxico de cargos para elegir el puesto entre las líneas candidatas
+    "pistas_empresa": True,         # palabras y sufijos de empresa (Grupo, S.A., Inc., Company Name)
+    "separador_lugar": True,        # "Empresa - Ciudad, Estado": separa la ubicación de la empresa
+    "sangria": True,                # una línea más sangrada que la de fechas es descripción, no encabezado del puesto
+}
 
 # Léxico bilingüe de encabezados de sección, por tipo (normalizado: minúsculas y sin acentos).
 HEADERS = {
@@ -111,12 +131,20 @@ def plain(text: str) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 
-def page_lines(page) -> list[dict]:
+def read_pages(pdf_path) -> list[dict]:
+    """Palabras de cada página con su posición y estilo: [{"ancho": puntos, "palabras": [{text, x0, x1, top, ...}]}]."""
+    with pdfplumber.open(pdf_path) as pdf:
+        return [{"ancho": float(page.width),
+                 "palabras": [{key: word[key] for key in WORD_KEYS} for word in
+                              page.extract_words(extra_attrs=["fontname", "size"], keep_blank_chars=False, use_text_flow=False)]}
+                for page in pdf.pages]
+
+
+def page_lines(words: list[dict], width: float) -> list[dict]:
     """Líneas de una página en orden de lectura, con columnas separadas si hay un canal vertical."""
-    words = page.extract_words(extra_attrs=["fontname", "size"], keep_blank_chars=False, use_text_flow=False)
     if not words:
         return []
-    columns = split_columns(words, page.width)
+    columns = split_columns(words, width) if COMPONENTES["columnas"] else [words]
     lines = []
     for column in columns:
         lines += group_lines(column)
@@ -165,10 +193,11 @@ def group_lines(words: list[dict]) -> list[dict]:
 
 
 def document_lines(pdf_path) -> list[dict]:
-    with pdfplumber.open(pdf_path) as pdf:
-        lines = []
-        for page in pdf.pages:
-            lines += page_lines(page)
+    return lines_of_pages(read_pages(pdf_path))
+
+
+def lines_of_pages(pages: list[dict]) -> list[dict]:
+    lines = [line for page in pages for line in page_lines(page["palabras"], page["ancho"])]
     return [line for line in lines if line["texto"].strip()]
 
 
@@ -179,12 +208,12 @@ def header_type(line: dict, body_size: float) -> str | None:
     if not words or len(words) > MAX_HEADER_WORDS or re.search(r"\d{4}", text):
         return None
     best = max(HEADER_INDEX, key=lambda item: fuzz.ratio(text, item[0]))
-    if fuzz.ratio(text, best[0]) >= HEADER_MATCH:
+    if fuzz.ratio(text, best[0]) >= (HEADER_MATCH if COMPONENTES["encabezado_difuso"] else 100):
         return best[1]
     # "EXPERIENCIA LABORAL Y PROFESIONAL": empieza con un encabezado y la línea destaca (mayúsculas, negritas o tamaño).
     raw = line["texto"].strip()
     styled = raw.isupper() or line["negritas"] or line["tamano"] > body_size * 1.15
-    if styled:
+    if styled and COMPONENTES["encabezado_con_estilo"]:
         for phrase, kind in HEADER_INDEX:
             if text.startswith(phrase + " ") or text == phrase:
                 return kind
@@ -219,17 +248,24 @@ def is_anchor(line: dict) -> bool:
         return False
     if parsed["rol"] in ("rango", "inicio", "fin"):
         return True
-    return len(words) <= 6  # una fecha sola en una línea corta ("2021", "Septiembre 2013")
+    return COMPONENTES["fecha_sola"] and len(words) <= 6  # una fecha sola en una línea corta ("2021", "Septiembre 2013")
+
+
+def has_company_hint(text: str) -> bool:
+    return COMPONENTES["pistas_empresa"] and bool(COMPANY_HINTS.search(plain(text)))
 
 
 def title_score(text: str) -> float:
     words = set(plain(text).split())
-    return len(words & TITLE_WORDS) - (2 if COMPANY_HINTS.search(plain(text)) else 0)
+    lexicon = TITLE_WORDS if COMPONENTES["lexico_cargos"] else set()
+    return len(words & lexicon) - (2 if has_company_hint(text) else 0)
 
 
 def company_and_place(text: str) -> tuple[str, str]:
     """"Empresa - Ciudad , Estado" o "Empresa | Ciudad": separa la ubicación de la empresa."""
     text = text.replace("​", "").replace("ï¼", "－")
+    if not COMPONENTES["separador_lugar"]:
+        return text.strip(" ,"), ""
     parts = re.split(r"\s+[-–—|－]\s+|\s*[|－]\s*", text, maxsplit=1)
     if len(parts) == 2:
         return parts[0].strip(" ,"), parts[1].strip(" ,")
@@ -242,7 +278,7 @@ def split_title_company(text: str) -> list[str]:
     Corta antes de la primera pista de empresa ("Company Name", "Grupo", "S.A.", "Inc."…) cuando lo de antes
     parece un cargo; si no, deja la línea entera.
     """
-    match = COMPANY_START.search(text.lower())
+    match = COMPANY_START.search(text.lower()) if COMPONENTES["pistas_empresa"] else None
     if not match or match.start() == 0:
         return [text]
     head = text[: match.start()].strip(SEPARATORS)
@@ -280,7 +316,7 @@ def is_header_line(line: dict, anchor: dict) -> bool:
     limit = 16 if re.search(r"\s[-–—|－]\s|ï¼", text) else 10
     if not text or is_bullet(text) or len(words) > limit or parse_range(text) is not None:
         return False
-    if line["palabras"][0]["x0"] > anchor["palabras"][0]["x0"] + INDENT:
+    if COMPONENTES["sangria"] and line["palabras"][0]["x0"] > anchor["palabras"][0]["x0"] + INDENT:
         return False
     return not (text.endswith(".") and len(words) >= 6)  # una oración completa es descripción
 
@@ -295,7 +331,8 @@ def extract_jobs(lines: list[dict]) -> list[dict]:
         before, _, after = split_dates(lines[i]["texto"])
         start = i
         # El cargo arriba de la línea de fechas ("Analista de datos" / "Grupo Delta | 2019 - 2021").
-        if i - 1 >= floor and is_header_line(lines[i - 1], lines[i]) and title_score(before) <= 0:
+        if (COMPONENTES["linea_arriba"] and i - 1 >= floor and is_header_line(lines[i - 1], lines[i])
+                and title_score(before) <= 0):
             start = i - 1
         end = i + 1
         while end < min(ceiling, i + 3) and is_header_line(lines[end], lines[i]):
@@ -312,7 +349,7 @@ def extract_jobs(lines: list[dict]) -> list[dict]:
             title = max(candidates, key=title_score)
             others = [c for c in candidates if c is not title]
             if others:
-                company, place = company_and_place(max(others, key=lambda c: bool(COMPANY_HINTS.search(plain(c)))))
+                company, place = company_and_place(max(others, key=has_company_hint))
             elif " - " in title or " | " in title:  # "Cargo - Empresa" en una sola línea
                 title, company = company_and_place(title)
         next_start = heads[n + 1][0] if n + 1 < len(heads) else len(lines)
@@ -337,7 +374,12 @@ def language_of(lines: list[dict]) -> str:
 
 
 def extract(pdf_path) -> dict:
-    lines = document_lines(pdf_path)
+    return extract_pages(read_pages(pdf_path))
+
+
+def extract_pages(pages: list[dict]) -> dict:
+    """La extracción a partir de las palabras ya leídas (read_pages)."""
+    lines = lines_of_pages(pages)
     if not lines:
         return {"idioma": "es", "secciones": [], "experiencias": []}
     body_size = median(line["tamano"] for line in lines)
@@ -349,6 +391,9 @@ def extract(pdf_path) -> dict:
             blocks[len(sections) - 1] = []
         else:
             blocks[len(sections) - 1].append(line)
+    if not COMPONENTES["solo_experiencia"]:
+        jobs = extract_jobs([line for index in range(len(sections)) for line in blocks[index]])
+        return {"idioma": language_of(lines), "secciones": sections, "experiencias": jobs}
     jobs = []
     for index, section in enumerate(sections):
         if section["tipo"] == "experiencia":

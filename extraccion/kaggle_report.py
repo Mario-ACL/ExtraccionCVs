@@ -35,17 +35,27 @@ FIELDS = ["tipo_seccion_ok", "puesto_exacto", "inicio_ok", "fin_ok", "actual_ok"
           "descripcion_lineas_recuperadas", "cobertura"]
 
 
+def job_checks(pred, ref: dict) -> dict:
+    """Las pruebas de un puesto emparejado: cargo, inicio, fin, actual y similitud de la descripción (0 a 1)."""
+    return {
+        "puesto_ok": not ref["puesto"].strip()
+        or fuzz.token_set_ratio(normalize_for_match(pred.puesto), normalize_for_match(ref["puesto"])) >= 90,
+        "inicio_ok": pred.inicio == ref["inicio"], "fin_ok": pred.fin == ref["fin"], "actual_ok": pred.actual == ref["actual"],
+        "descripcion": fuzz.ratio(normalize_for_match(pred.descripcion), normalize_for_match(ref["descripcion"])) / 100,
+    }
+
+
+def fully_correct(checks: dict) -> bool:
+    """Puesto completamente correcto: cargo, fechas y actual correctos y la descripción al menos 90 % igual."""
+    return (checks["puesto_ok"] and checks["inicio_ok"] and checks["fin_ok"] and checks["actual_ok"]
+            and checks["descripcion"] >= 0.9)
+
+
 def strict_jobs(record: dict, reference: dict) -> int:
     """Puestos de la referencia encontrados con puesto, fechas y actual correctos y la descripción >= 90 % igual."""
     jobs = CVExtraction.model_validate(record["salida"]).experiencias
-    count = 0
-    for i, j, _ in greedy_match(jobs, reference["experiencias"], job_similarity, JOB_MATCH_THRESHOLD):
-        pred, ref = jobs[i], reference["experiencias"][j]
-        title_ok = not ref["puesto"].strip() or fuzz.token_set_ratio(normalize_for_match(pred.puesto), normalize_for_match(ref["puesto"])) >= 90
-        description = fuzz.ratio(normalize_for_match(pred.descripcion), normalize_for_match(ref["descripcion"])) / 100
-        count += (title_ok and (pred.inicio, pred.fin, pred.actual) == (ref["inicio"], ref["fin"], ref["actual"])
-                  and description >= 0.9)
-    return count
+    pairs = greedy_match(jobs, reference["experiencias"], job_similarity, JOB_MATCH_THRESHOLD)
+    return sum(fully_correct(job_checks(jobs[i], reference["experiencias"][j])) for i, j, _ in pairs)
 
 
 def split_titles(record: dict, reference: dict) -> int:

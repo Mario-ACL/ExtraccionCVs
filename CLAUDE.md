@@ -23,6 +23,7 @@ Extracción y estructuración de CVs en PDF con tres rutas: reglas (`extraccion/
 ## Evaluación
 
 - **Kaggle** (`extraccion/kaggle_report.py`): exactitud real contra el HTML, en 60 archivos de 5 formatos (`extraccion/kaggle_variants.py`).
+- **Reglas en todo Kaggle** (`extraccion/reglas_kaggle.py`, `extraccion/reglas_ablacion.py`): particiones vistos (24), desarrollo (1,223) y prueba (1,237). Los cambios a las reglas se deciden solo con desarrollo; prueba solo se mide, al final. Cada componente de `reglas.COMPONENTES` se puede apagar.
 - **CVs reales** (`extraccion/score.py`): acuerdo con una clave de Claude Opus 5.5 (`salidas/respuestas/referencia/`, prompt v3.2), **sin revisión humana**. No presentarlo como exactitud. La clasificación cambia según la clave (`referencia_v3`, `referencia_v31`).
 - Todos los brazos se puntúan con la misma limpieza en código (`clean_extraction`).
 - El ruido entre corridas idénticas llega a ~6 puntos en "completamente correcta".

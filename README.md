@@ -21,7 +21,7 @@ El reporte de avances, con todas las cifras, las salvedades y los próximos paso
 | `AVANCES.md` | Reporte de avances |
 | `demo_extraccion_cvs.ipynb` | Cuaderno de demostración (sus funciones de apoyo están en `extraccion/demo.py`) |
 | `propuesta_proyecto.md`, `rutas_de_solucion.md` | Propuesta e investigación de rutas |
-| `EXPERIMENTO_*.md`, `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
+| `EXPERIMENTO_*.md` (las reglas en `EXPERIMENTO_REGLAS.md`), `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
 | `CVs/`, `CVs_Necodex/`, `salidas/` | Datos y resultados; excluidos de git porque contienen información de los CVs |
 
 ## Uso
@@ -33,6 +33,8 @@ uv run python -m extraccion.local_llm --servidor                       # ruta lo
 uv run python -m extraccion.local_llm --brazo local --fuente kaggle_prueba
 uv run python -m extraccion.kaggle_report --brazos v33 local reglas    # exactitud contra el HTML de Kaggle
 uv run python -m extraccion.score --brazos v33 local reglas            # acuerdo con la clave de Opus
+uv run python -m extraccion.reglas_kaggle                              # reglas en los 2,484 CVs de Kaggle
+uv run python -m extraccion.reglas_ablacion                            # ablación de las reglas
 uv run python -m extraccion.graficas                                   # figuras de AVANCES.md
 ```
 
