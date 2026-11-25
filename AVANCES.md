@@ -200,6 +200,7 @@ uv run python -m extraccion.reglas_mejoras --version reglas_v3       # cada corr
 uv run python -m extraccion.reglas --version reglas_v3               # versión 3 en el banco y en los CVs reales
 uv run python -m extraccion.reglas_reales --comparar                 # reglas contra LLM en cada mitad de los CVs reales
 uv run python -m extraccion.reglas_kaggle --version reglas_v3        # versión 3 en todo Kaggle
+uv run python -m extraccion.reglas_ejemplos                          # EJEMPLOS_REGLAS.md: cada regla en un CV de Kaggle
 uv run python -m extraccion.graficas
 ```
 
@@ -213,6 +214,7 @@ uv run python -m extraccion.graficas
 | `EXPERIMENTO_V3.md` | Extracción completa, ingeniería de prompts y formatos de Kaggle |
 | `EXPERIMENTO_LOCAL.md` | Ruta local contra la API |
 | `RESULTADOS_REGLAS_VS_LLM.md` | Las versiones 1, 2 y 3 de las reglas contra el LLM local y la API, solo en PDFs con texto: qué cambia entre versiones, Kaggle por formato, Kaggle completo, CVs reales por mitad, tiempo y costo |
+| `EJEMPLOS_REGLAS.md` | Cada regla en un CV real de Kaggle: el fragmento exacto del PDF donde se necesita y donde falla, con lo que extraen las reglas sin y con ella |
 | `COMO_FUNCIONAN_LAS_REGLAS.md` | Cómo funciona la ruta de reglas, paso a paso, con ejemplos que se corrieron con el código |
 | `EXPERIMENTO_REGLAS.md` | Ruta de reglas: generalización en todo Kaggle, análisis de errores, ablación, versión 2 y versión 3 para CVs reales |
 | `RESULTADOS_TODOS.md` | Tabla de todos los experimentos |
