@@ -15,8 +15,9 @@ sección no tiene ningún puesto, el puesto no se encontró, o se encontró con 
 La primera corrida lee las palabras de cada PDF con pdfplumber (lo lento: ~0.5 s por CV, en paralelo) y arma la
 referencia del HTML; las guarda en salidas/reglas_kaggle/ y las corridas siguientes solo aplican las reglas.
 
-Salidas en salidas/evaluacion/reglas_kaggle/: resumen.md, resumen.json, por_cv.csv y por_puesto.csv.
-Uso: uv run python -m extraccion.reglas_kaggle [--procesos N]
+Salidas en salidas/evaluacion/reglas_kaggle/ (versión 1) o salidas/evaluacion/reglas_kaggle/reglas_v2/: resumen.md,
+resumen.json, por_cv.csv y por_puesto.csv.
+Uso: uv run python -m extraccion.reglas_kaggle [--version reglas|reglas_v2] [--procesos N]
 """
 import argparse
 import csv
@@ -152,6 +153,10 @@ def score(cv: dict, output: dict, reference: dict, error: str = "") -> tuple[dic
             pred = jobs[partner[j]]
             checks = job_checks(pred, ref)
             item.update(checks, puesto_pred=pred.puesto, fechas_pred=pred.fechas_texto)
+            # Cargo estricto: el cargo completo, sin palabras de más (la prueba normal compara conjuntos de palabras y
+            # acepta "Company Name | City , State Operations Manager" para "Operations Manager").
+            item["puesto_estricto"] = not ref["puesto"].strip() or fuzz.ratio(
+                normalize_for_match(pred.puesto), normalize_for_match(ref["puesto"])) >= 90
             dates_ok = checks["inicio_ok"] and checks["fin_ok"] and checks["actual_ok"]
             item["error"] = ("correcto" if fully_correct(checks) else "cargo" if not checks["puesto_ok"]
                              else "fechas" if not dates_ok else "descripcion")
@@ -159,6 +164,7 @@ def score(cv: dict, output: dict, reference: dict, error: str = "") -> tuple[dic
             item["error"] = "sin_seccion" if not has_section else "sin_puestos" if not jobs else "no_encontrado"
         job_rows.append(item)
     row["puestos_correctos"] = sum(item["error"] == "correcto" for item in job_rows)
+    row["puestos_correctos_estricto"] = sum(item["error"] == "correcto" and item["puesto_estricto"] for item in job_rows)
 
     detected = [normalize_for_match(s["encabezado"]) for s in output["secciones"] if s["encabezado"]]
     missing = [s["encabezado"] for s in reference["secciones"] if s["encabezado"] and not any(
@@ -186,9 +192,9 @@ def run_variants(cvs: list[dict], variants: dict[str, dict],
     return out
 
 
-def run(cvs: list[dict], processes: int = DEFAULT_PROCESSES) -> tuple[list[dict], list[dict]]:
-    """Las reglas tal como vienen."""
-    return run_variants(cvs, {"base": {}}, processes)["base"]
+def run(cvs: list[dict], version: str = "reglas", processes: int = DEFAULT_PROCESSES) -> tuple[list[dict], list[dict]]:
+    """Una versión de las reglas (reglas.VERSIONES): "reglas" (la 1) o "reglas_v2" (con las correcciones)."""
+    return run_variants(cvs, {version: reglas.VERSIONES[version]}, processes)[version]
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -197,6 +203,8 @@ def summarize(rows: list[dict]) -> dict:
         p, r = out[f"{name}_p"], out[f"{name}_r"]
         out[f"{name}_f1"] = 2 * p * r / (p + r) if p and r else None
     labeled = [r for r in rows if r["puestos_ref"]]
+    reference_jobs = sum(r["puestos_ref"] for r in labeled)
+    out["puestos_correctos_estricto"] = sum(r["puestos_correctos_estricto"] for r in labeled) / reference_jobs if reference_jobs else None
     out["cvs_con_puestos"] = len(labeled)
     out["puestos_en_referencia"] = sum(r["puestos_ref"] for r in labeled)
     out["cvs_todo_correcto"] = mean(r["puestos_correctos"] == r["puestos_ref"] for r in labeled) if labeled else None
@@ -211,6 +219,7 @@ def pct(value) -> str:
 SUMMARY_ROWS = [
     ("CVs (con puestos etiquetados)", None), ("Puestos en la referencia", "puestos_en_referencia"),
     ("**Puestos completamente correctos**", "puestos_correctos"),
+    ("Completamente correctos, con cargo estricto", "puestos_correctos_estricto"),
     ("Puestos: precisión", "puestos_p"), ("Puestos: exhaustividad", "puestos_r"), ("Puestos: F1", "puestos_f1"),
     ("Secciones con título: precisión", "secciones_p"), ("Secciones con título: exhaustividad", "secciones_r"),
     ("Secciones con título: F1", "secciones_f1"), ("Cargo correcto (emparejados)", "puesto_exacto"),
@@ -318,21 +327,25 @@ def prepare_cache(cvs: list[dict], processes: int) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", default="reglas", choices=list(reglas.VERSIONES))
     parser.add_argument("--procesos", type=int, default=DEFAULT_PROCESSES)
     args = parser.parse_args()
     cvs = kaggle_cvs()
     prepare_cache(cvs, args.procesos)
     started = time.perf_counter()
-    rows, job_rows = run(cvs, processes=args.procesos)
-    print(f"Reglas y puntuación de {len(rows):,} CVs en {time.perf_counter() - started:.0f} s")
-    OUT.mkdir(parents=True, exist_ok=True)
-    write_csv(OUT / "por_cv.csv", rows)
-    write_csv(OUT / "por_puesto.csv", job_rows)
+    rows, job_rows = run(cvs, args.version, args.procesos)
+    print(f"Reglas ({args.version}) y puntuación de {len(rows):,} CVs en {time.perf_counter() - started:.0f} s")
+    out = OUT if args.version == "reglas" else OUT / args.version
+    out.mkdir(parents=True, exist_ok=True)
+    write_csv(out / "por_cv.csv", rows)
+    write_csv(out / "por_puesto.csv", job_rows)
     lines, summary = report(rows, job_rows)
-    (OUT / "resumen.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (OUT / "resumen.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
+    if args.version != "reglas":
+        lines[0] += f" ({args.version})"
+    (out / "resumen.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "resumen.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n".join(lines))
-    print(f"\nArchivos en {OUT.relative_to(config.ROOT)}")
+    print(f"\nArchivos en {out.relative_to(config.ROOT)}")
 
 
 if __name__ == "__main__":

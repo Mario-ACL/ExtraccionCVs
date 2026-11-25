@@ -235,6 +235,93 @@ def rules_parameters() -> None:
     plt.close(fig)
 
 
+FIX_LABELS = {
+    "encabezado_no_oracion": "Encabezado\nno es oración", "experiencia_por_nombre": "«…Experience»\nes experiencia",
+    "subtitulos": "Subtítulos\ncon «:»", "rango_partido": "Rango en\nvarias líneas", "fecha_en_oracion": "Fecha dentro\nde una oración",
+    "fecha_al_inicio": "Línea larga con\nfecha y lugar", "empresa_lugar_cargo": "«Empresa |\nLugar Cargo»",
+}
+
+
+def rules_fixes() -> None:
+    """Puestos completamente correctos en desarrollo al ir sumando las correcciones de la versión 2."""
+    data = json.load(open(RULES_EVAL / "mejoras.json", encoding="utf-8"))
+    rows = data["filas"]
+    labels = ["Versión 1"] + [f"+ {FIX_LABELS[r['mejora']]}" for r in rows]
+    series = [("Prueba normal del cargo", "-", "puestos_correctos", "acumulada_delta"),
+              ("Cargo estricto (sin palabras de más)", "--", "puestos_correctos_estricto", "acumulada_delta_estricto")]
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    xs = range(len(labels))
+    for label, dash, key, delta in series:
+        values = [data["v1"][key]] + [data["v1"][key] + r[delta] / 100 for r in rows]
+        ax.plot(xs, values, dash, color=RULES_GREEN, linewidth=2, marker="o", markersize=6, markeredgecolor=SURFACE,
+                markeredgewidth=2, label=label)
+        for n in (0, len(values) - 1):
+            ax.annotate(f"{values[n]:.1%}", (n, values[n]), xytext=(0, 8), textcoords="offset points", ha="center",
+                        fontsize=8, color=INK)
+    ax.set_xticks(list(xs), labels, fontsize=7.5)
+    ax.set_ylim(0.6, 0.92)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    style(ax, "")
+    figure_title(fig, "Reglas en Kaggle (desarrollo): puestos completamente correctos al sumar cada corrección")
+    ax.legend(frameon=False, loc="lower right", labelcolor=INK_2, fontsize=8, handlelength=3)
+    fig.tight_layout()
+    fig.savefig(OUT / "reglas_mejoras.png", dpi=160)
+    plt.close(fig)
+
+
+def rules_versions_vs_llm() -> None:
+    """Banco de Kaggle, PDFs con texto: las tres versiones de las reglas contra el LLM local y la API, por formato."""
+    text_formats = ("kaggle", "kaggle_es", "kaggle_2col")
+    totals = defaultdict(lambda: [0, 0])
+    for row in csv.DictReader(open(EVAL / "kaggle_prueba" / "por_cv.csv", encoding="utf-8-sig")):
+        if row.get("puestos_ref") in (None, "") or row["variante"] not in text_formats:
+            continue
+        for group in (row["variante"], "texto"):
+            totals[(row["brazo"], group)][0] += int(row["puestos_correctos"])
+            totals[(row["brazo"], group)][1] += int(row["puestos_ref"])
+    formats = [("kaggle", "Original en inglés\n(20 PDFs)"), ("kaggle_es", "Español\n(10)"), ("kaggle_2col", "Dos columnas\n(10)"),
+               ("texto", "Los 40")]
+    # Las versiones viejas de las reglas en grises (de claro a oscuro) y la actual en el verde de las reglas.
+    arms = [("reglas", "Reglas v1", "#a9a8a2"), ("reglas_v2", "Reglas v2", "#6f6e69"), ("reglas_v3", "Reglas v3", RULES_GREEN),
+            ("local", "Qwen3.5-9B local", ROUTES[1][2]), ("v33", "Claude Haiku 5.5 (v3.3)", ROUTES[2][2])]
+    series = [(label, color, [totals[(arm, f)][0] / totals[(arm, f)][1] if totals[(arm, f)][1] else 0 for f, _ in formats])
+              for arm, label, color in arms]
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    grouped_bars(ax, [label for _, label in formats], series)
+    for container in ax.containers:
+        ax.bar_label(container, labels=[f"{bar.get_height():.0%}" for bar in container], fontsize=7, color=INK, padding=2)
+    style(ax, "Kaggle, PDFs con texto: puestos completamente correctos, reglas por versión contra los LLM")
+    fig.tight_layout()
+    fig.savefig(OUT / "reglas_vs_llm_formatos.png", dpi=160)
+    plt.close(fig)
+
+
+def rules_real_halves(source: str = "comparacion", out_name: str = "reglas_reales_mitades.png") -> None:
+    """CVs reales: reglas v2 y v3 contra los LLM, en la mitad de diseño y en la de control."""
+    data = json.load(open(EVAL / "reglas_reales" / f"{source}.json", encoding="utf-8"))
+    counts = data.get("cvs", {"diseno": 11, "control": 11})
+    arms = [("reglas_v2", "Reglas v2", "#6f6e69"), ("reglas_v3", "Reglas v3", RULES_GREEN),
+            ("local", "Qwen3.5-9B local", ROUTES[1][2]), ("v33", "Claude Haiku 5.5 (v3.3)", ROUTES[2][2])]
+    halves = [("diseno", "Mitad de diseño\n(vista al escribir la v3)"), ("control", "Mitad de control\n(no vista)")]
+    metrics = [("experiencias_r", "Puestos encontrados"), ("exp_todo_correcto", "Completamente correctas")]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.6), sharey=True)
+    for ax, (key, title) in zip(axes, metrics):
+        series = [(label, color, [data[h][arm][key] or 0 for h, _ in halves]) for arm, label, color in arms]
+        grouped_bars(ax, [label for _, label in halves], series)
+        for container in ax.containers:
+            ax.bar_label(container, labels=[f"{bar.get_height():.0%}" for bar in container], fontsize=7, color=INK,
+                         padding=2)
+        style(ax, title)
+        ax.get_legend().remove()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, loc="lower center", ncol=len(arms), labelcolor=INK_2, fontsize=8)
+    scope = "CVs reales con texto" if source.endswith("_texto") else "CVs reales"
+    figure_title(fig, f"{scope} ({counts['diseno']} + {counts['control']}): reglas contra LLM, acuerdo con la clave de Opus")
+    fig.tight_layout(rect=(0, 0.07, 1, 0.94))
+    fig.savefig(OUT / out_name, dpi=160)
+    plt.close(fig)
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     matplotlib.use("Agg")  # sin ventana: solo escribe los PNG (al importar el módulo, p. ej. desde el cuaderno, no se toca)
@@ -247,6 +334,14 @@ def main() -> None:
         rules_errors()
         rules_ablation()
         rules_parameters()
+        if (RULES_EVAL / "mejoras.json").exists():
+            rules_fixes()
+    if (EVAL / "reglas_reales" / "comparacion.json").exists():
+        rules_real_halves()
+    if (EVAL / "reglas_reales" / "comparacion_texto.json").exists():
+        rules_real_halves("comparacion_texto", "reglas_reales_mitades_texto.png")
+    if any(row["brazo"] == "reglas_v3" for row in csv.DictReader(open(EVAL / "kaggle_prueba" / "por_cv.csv", encoding="utf-8-sig"))):
+        rules_versions_vs_llm()
     else:
         print("Sin las gráficas de las reglas: corre antes extraccion.reglas_kaggle y extraccion.reglas_ablacion")
     print(f"Gráficas en {OUT.relative_to(config.ROOT)}: " + ", ".join(p.name for p in sorted(OUT.glob("*.png"))))

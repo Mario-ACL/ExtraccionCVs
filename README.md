@@ -4,7 +4,7 @@ Proyecto de la clase de Procesamiento de Lenguaje Natural: extraer y estructurar
 
 | Ruta | Cómo funciona | Kaggle (40 PDFs digitales) | Segundos por CV |
 |---|---|---|---|
-| Reglas | Posición y estilo del texto, detector de columnas, léxico bilingüe de encabezados, gramática de fechas | 80.0 % | 0.3 |
+| Reglas | Posición y estilo del texto, detector de columnas, léxico bilingüe de encabezados, gramática de fechas | 80.0 % (versión 3: 85.8 %) | 0.3 |
 | LLM local | Qwen3.5-9B con visión en llama.cpp, en la GPU de la PC | 93.7 % | 76 |
 | LLM por API | Claude Haiku 5.5 con salida estructurada | 97.4 % | 26 |
 
@@ -35,6 +35,9 @@ uv run python -m extraccion.kaggle_report --brazos v33 local reglas    # exactit
 uv run python -m extraccion.score --brazos v33 local reglas            # acuerdo con la clave de Opus
 uv run python -m extraccion.reglas_kaggle                              # reglas en los 2,484 CVs de Kaggle
 uv run python -m extraccion.reglas_ablacion                            # ablación de las reglas
+uv run python -m extraccion.reglas_mejoras                             # correcciones de la versión 2, una por una
+uv run python -m extraccion.reglas_mejoras --version reglas_v3         # correcciones de la versión 3 (Kaggle y CVs reales)
+uv run python -m extraccion.reglas_reales --comparar                   # reglas contra LLM en cada mitad de los CVs reales
 uv run python -m extraccion.graficas                                   # figuras de AVANCES.md
 ```
 

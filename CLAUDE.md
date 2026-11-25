@@ -23,7 +23,11 @@ Extracción y estructuración de CVs en PDF con tres rutas: reglas (`extraccion/
 ## Evaluación
 
 - **Kaggle** (`extraccion/kaggle_report.py`): exactitud real contra el HTML, en 60 archivos de 5 formatos (`extraccion/kaggle_variants.py`).
-- **Reglas en todo Kaggle** (`extraccion/reglas_kaggle.py`, `extraccion/reglas_ablacion.py`): particiones vistos (24), desarrollo (1,223) y prueba (1,237). Los cambios a las reglas se deciden solo con desarrollo; prueba solo se mide, al final. Cada componente de `reglas.COMPONENTES` se puede apagar.
+- **Reglas en todo Kaggle** (`extraccion/reglas_kaggle.py`, `extraccion/reglas_ablacion.py`): particiones vistos (24), desarrollo (1,223) y prueba (1,237). Los cambios a las reglas se deciden solo con desarrollo; prueba solo se mide, al final (ya se usó dos veces, para las versiones 2 y 3: reportar así cualquier medición posterior). Cada componente de `reglas.COMPONENTES` se puede apagar.
+- **Versiones de las reglas:** `reglas` (versión 1), `reglas_v2` (más `reglas.MEJORAS`) y `reglas_v3` (más `reglas.MEJORAS_V3`, para CVs reales), cada corrección medida con `extraccion/reglas_mejoras.py --version`. Cada versión es un brazo. Toda corrección nueva va como componente con nombre, comentario y ejemplo, y se queda solo si gana más de lo que pierde en desarrollo.
+- **CVs reales en la ruta de reglas:** mitad de diseño y de control fijas (`extraccion/reglas_reales.py`, semilla 42). Solo se analiza la de diseño, y sin imprimir su texto: conteos, posiciones y `reglas_reales.shape` (cada palabra cambiada por su clase). La de control ya se midió una vez con la versión 3; reportar así cualquier medición posterior.
+- `extraccion/dates.py` lo comparten la limpieza de los LLM y la referencia de Kaggle: los formatos de fecha que solo necesitan las reglas van en `reglas.py`.
+- La prueba del cargo compara conjuntos de palabras y acepta palabras de más: reportar también el cargo estricto (`puestos_correctos_estricto` en `reglas_kaggle`).
 - **CVs reales** (`extraccion/score.py`): acuerdo con una clave de Claude Opus 5.5 (`salidas/respuestas/referencia/`, prompt v3.2), **sin revisión humana**. No presentarlo como exactitud. La clasificación cambia según la clave (`referencia_v3`, `referencia_v31`).
 - Todos los brazos se puntúan con la misma limpieza en código (`clean_extraction`).
 - El ruido entre corridas idénticas llega a ~6 puntos en "completamente correcta".
