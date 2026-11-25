@@ -59,6 +59,61 @@ def mask(text: str) -> str:
     return CONTACT.sub("[dato de contacto]", text)
 
 
+# Los datos de cada línea que usa cada regla: se muestran en columnas a la izquierda del fragmento.
+HEADER_RULES = ("encabezado_no_oracion", "experiencia_por_nombre", "subtitulos")
+META = {"linea_arriba": ("x0", "palabras"), "sangria": ("x0",), "solo_experiencia": ("seccion",),
+        **{name: ("tamano", "negritas", "palabras") for name in HEADER_RULES},
+        "fecha_al_inicio": ("palabras",), "rango_partido": ("palabras",), "parrafo_continua": ("palabras",),
+        "parentesis_no_cuenta": ("palabras",)}
+META_COLUMNS = {"x0": ("x0", 6), "palabras": ("pal.", 4), "tamano": ("tam.", 5), "negritas": ("negr.", 5),
+                "seccion": ("sección", 16)}
+THRESHOLDS = {
+    "linea_arriba": "la línea de arriba de las fechas entra al puesto si tiene a lo más 10 palabras (16 si trae un "
+                    "separador como \" - \"), no tiene viñeta ni fechas, y no empieza más de 8 puntos a la derecha (`x0`) de "
+                    "la línea de fechas",
+    "sangria": "una línea que empieza más de 8 puntos a la derecha (`x0`) de la línea de fechas ya es descripción, no "
+               "parte del encabezado del puesto",
+    "solo_experiencia": "con la regla, los puestos y sus descripciones solo toman líneas de las secciones de experiencia; "
+                        "la columna dice a qué sección pertenece cada línea con la regla (* = la línea es el encabezado)",
+    **{name: "un encabezado de sección tiene a lo más 5 palabras; si no coincide con el léxico, también cuenta cuando "
+             "destaca (negritas, mayúsculas o al menos 15 % más grande que el cuerpo del CV, que aquí mide {body} pt) y "
+             "empieza con una frase del léxico" for name in HEADER_RULES},
+    "fecha_al_inicio": "sin la regla, una línea de más de 16 palabras nunca es el inicio de un puesto; con ella sí, si el "
+                       "rango y el lugar del puesto están entre sus primeras palabras",
+    "rango_partido": "se une una fecha suelta en una línea de hasta 6 palabras con las 1 o 2 líneas siguientes, de hasta "
+                     "3 palabras cada una",
+    "parrafo_continua": "una línea de 5 o más palabras, sin pista de empresa ni \"Ciudad, Estado\", cuya siguiente "
+                        "empieza con minúscula, es el inicio de un párrafo: descripción",
+    "parentesis_no_cuenta": "una línea del encabezado del puesto puede tener hasta 10 palabras; con la regla, las que van "
+                            "entre paréntesis no cuentan",
+}
+
+
+def sections_of(kinds: list[str | None]) -> list[str]:
+    """La sección de cada línea (con * en la línea que es el encabezado)."""
+    out, current = [], "contacto"
+    for kind in kinds:
+        if kind:
+            current = kind
+        out.append(f"{current}*" if kind else current)
+    return out
+
+
+def meta_header(columns: tuple) -> str:
+    return " ".join(META_COLUMNS[c][0].rjust(META_COLUMNS[c][1]) if c != "seccion" else
+                    META_COLUMNS[c][0].ljust(META_COLUMNS[c][1]) for c in columns) + " │"
+
+
+def meta_row(line: dict | None, columns: tuple, section: str = "") -> str:
+    """Los datos de una línea en las columnas pedidas (en blanco para la fila de "…")."""
+    if line is None:
+        return " ".join(" " * META_COLUMNS[c][1] for c in columns) + " │"
+    values = {"x0": f"{line['palabras'][0]['x0']:.1f}", "palabras": str(len(line["texto"].split())),
+              "tamano": f"{line['tamano']:.1f}", "negritas": "sí" if line["negritas"] else "no", "seccion": section}
+    return " ".join(values[c].rjust(META_COLUMNS[c][1]) if c != "seccion" else values[c].ljust(META_COLUMNS[c][1])
+                    for c in columns) + " │"
+
+
 ERRORS = {"correcto": "completamente correcto", "no_encontrado": "no se encontró el puesto",
           "sin_seccion": "no se detectó la sección de experiencia", "sin_puestos": "la sección de experiencia quedó sin puestos",
           "cargo": "cargo incorrecto", "fechas": "fechas incorrectas", "descripcion": "descripción menos de 90 % igual"}
@@ -149,6 +204,12 @@ def fragment(data: dict, rule: dict, plan: dict, n: int) -> dict | None:
         if k != anchor:
             marks[k] = "✱"
             windows.append((max(0, k - 2), min(len(lines), k + 3)))
+    boundary = None
+    if "seccion" in META.get(rule["nombre"], ()):  # solo_experiencia: hasta dónde llega la sección del puesto
+        boundary = next((k for k in range(anchor + 1, len(lines)) if kinds[k]), None)
+        if boundary is not None:
+            marks[boundary] = "✱"
+            windows.append((max(0, boundary - 1), min(len(lines), boundary + 3)))
     windows.sort()
     merged = [list(windows[0])]
     for start, end in windows[1:]:
@@ -156,17 +217,28 @@ def fragment(data: dict, rule: dict, plan: dict, n: int) -> dict | None:
             merged[-1][1] = max(merged[-1][1], end)
         else:
             merged.append([start, end])
-    text = []
+    columns = META.get(rule["nombre"], ())
+    sections = sections_of(kinds) if "seccion" in columns else [""] * len(lines)
+    text, plain_text = ([meta_header(columns)] if columns else []), []
     for w, (start, end) in enumerate(merged):
         if w:
-            text.append("   …")
+            text.append((meta_row(None, columns) if columns else "") + "   …")
         for k in range(start, end):
             raw = mask(lines[k]["texto"])
             raw = raw if len(raw) <= LINE_CHARS else raw[:LINE_CHARS - 1] + "…"
-            text.append(f"{marks.get(k, ' ')}  {raw}")
+            row = f"{marks.get(k, ' ')}  {raw}"
+            plain_text.append(row)
+            text.append((meta_row(lines[k], columns, sections[k]) + " " if columns else "") + row)
     raw_text = " ".join(lines[k]["texto"] for start, end in merged for k in range(start, end))
     notes_shown = [(("► " if k == anchor else "✱ ") + f'("{mask(lines[k]["texto"])[:60]}")', notes[k]) for k in shown]
-    return {"lineas": text, "largo": sum(len(t) for t in text), "notas": notes_shown,
+    if boundary is not None and boundary not in shown:
+        notes_shown.append((f'✱ ("{mask(lines[boundary]["texto"])[:60]}")',
+                            f"es el encabezado de **{kinds[boundary]}**: con la regla, la sección de experiencia termina "
+                            f"aquí; sin ella, la descripción del último puesto sigue con las líneas de abajo"))
+    threshold = THRESHOLDS.get(rule["nombre"])
+    if threshold:
+        threshold = threshold.format(body=f"{median(line['tamano'] for line in lines):.1f}")
+    return {"lineas": text, "largo": sum(len(t) for t in plain_text), "notas": notes_shown, "umbral": threshold,
             "contacto": bool(CONTACT.search(raw_text))}
 
 
@@ -214,6 +286,8 @@ def example(rule: dict, plan: dict, item: tuple[dict, dict], cvs: dict, title: s
         lines += ["```text"] + frag["lineas"] + ["```", ""]
         for label, note in frag["notas"]:
             lines += [f"La línea {cell(label)} {note}.", ""]
+        if frag["umbral"]:
+            lines += [f"Qué mira la regla: {frag['umbral']}.", ""]
     lines += ["| | Cargo | Empresa | Lugar | Fechas | Descripción | Resultado |", "|---|---|---|---|---|---|---|",
               "| Referencia (HTML) | " + " | ".join(cell(v) for v in describe(ref_job)[:1]) + " | | | "
               + cell(describe(ref_job)[3]) + " | " + cell(describe(ref_job)[4]) + " | |",
@@ -279,10 +353,12 @@ def fake_jobs_example(rule: dict, plan: dict, results: dict, cvs: dict) -> list[
         return []
     _, cv_id, fakes, k, lines, extra_before, extra_after = best
     cv = cvs[cv_id]
-    text = []
+    columns = META.get(rule["nombre"], ())
+    text = [meta_header(columns)] if columns else []
     for m in range(max(0, k - 2), min(len(lines), k + 4)):
         raw = mask(lines[m]["texto"])
-        text.append(f"{'✱' if m == k else ' '}  {raw if len(raw) <= LINE_CHARS else raw[:LINE_CHARS - 1] + '…'}")
+        row = f"{'✱' if m == k else ' '}  {raw if len(raw) <= LINE_CHARS else raw[:LINE_CHARS - 1] + '…'}"
+        text.append((meta_row(lines[m], columns) + " " if columns else "") + row)
     fake = fakes[0]
     return [f"La regla no cambia puestos correctos, pero en {len(changes)} CVs cambia los puestos que no están en la referencia "
             f"(en total, {removed} puestos inventados menos).", "",
@@ -290,7 +366,8 @@ def fake_jobs_example(rule: dict, plan: dict, results: dict, cvs: dict) -> list[
             "```text"] + text + ["```", "",
             f"Sin la regla, la línea ✱ abre un puesto que no existe: cargo \"{cell(mask(fake['puesto'])) or '(vacío)'}\", "
             f"fechas \"{cell(fake['fechas_texto'])}\". El CV queda con {extra_before} puesto(s) de más; con la regla, con "
-            f"{extra_after}.", ""]
+            f"{extra_after}.", ""] + ([f"Qué mira la regla: {THRESHOLDS[rule['nombre']]}.", ""]
+                                      if rule["nombre"] in THRESHOLDS else [])
 
 
 def main() -> None:
@@ -317,6 +394,15 @@ def main() -> None:
            "cambia de tipo, con ✱;",
            "- lo que marca el **HTML de referencia** para ese puesto, y lo que extraen las reglas **sin la regla** y **con "
            "ella**.", "",
+           "En las reglas que deciden con la posición o el estilo de las líneas, el fragmento trae a la izquierda los "
+           "datos de pdfplumber que usa la regla (solo esos), y una nota dice qué umbral aplica:", "",
+           "| Columna | Qué es |", "|---|---|",
+           "| `x0` | Dónde empieza la línea: la `x` de su primera palabra, en puntos desde el borde izquierdo de la página |",
+           "| `pal.` | Cuántas palabras tiene la línea |",
+           "| `tam.` | Tamaño de letra de la línea (la mediana de sus palabras), en puntos |",
+           "| `negr.` | Si la línea va en negritas (más de la mitad de sus palabras en una fuente \"Bold\" o \"Black\") |",
+           "| `sección` | A qué sección pertenece la línea según las reglas; * marca la línea que es el encabezado |", "",
+           "Las reglas que solo miran el texto (por ejemplo, la palabra antes de una fecha) no llevan columnas.", "",
            "Algunos CVs de Kaggle traen correos, teléfonos o nombres de contactos. Los fragmentos que los tienen no se usan "
            "como ejemplo, y si quedara alguno se cambia por `[dato de contacto]`.", "",
            "Todo sale de la partición de desarrollo de Kaggle (1,223 CVs públicos), la misma donde se midió cada regla. "
