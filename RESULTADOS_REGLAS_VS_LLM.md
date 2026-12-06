@@ -14,6 +14,8 @@
 | LLM local | `local` | Qwen3.5-9B en la GPU de la PC (llama.cpp); nada sale de la PC |
 | API | `v33` | Claude Haiku 5.5 con el prompt v3.3 |
 
+**Este documento compara solo la experiencia laboral.** Las reglas para el resto del CV (datos personales, contactos, resumen, educación, idiomas, habilidades, certificaciones y proyectos), con su comparación contra los LLM, están en `REGLAS_CV_COMPLETO.md`.
+
 ## Resumen
 
 ![Reglas por versión contra los LLM, por formato](docs/graficas/reglas_vs_llm_formatos.png)

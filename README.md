@@ -21,6 +21,7 @@ El reporte de avances, con todas las cifras, las salvedades y los próximos paso
 | `AVANCES.md` | Reporte de avances |
 | `demo_extraccion_cvs.ipynb` | Cuaderno de demostración (sus funciones de apoyo están en `extraccion/demo.py`) |
 | `propuesta_proyecto.md`, `rutas_de_solucion.md` | Propuesta e investigación de rutas |
+| `REGLAS_CV_COMPLETO.md` | Reglas para todo el CV (no solo la experiencia), contra el HTML de Kaggle y contra los LLM |
 | `EXPERIMENTO_*.md` (las reglas en `EXPERIMENTO_REGLAS.md`), `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
 | `CVs/`, `CVs_Necodex/`, `salidas/` | Datos y resultados; excluidos de git porque contienen información de los CVs |
 
@@ -38,6 +39,8 @@ uv run python -m extraccion.reglas_ablacion                            # ablaci�
 uv run python -m extraccion.reglas_mejoras                             # correcciones de la versión 2, una por una
 uv run python -m extraccion.reglas_mejoras --version reglas_v3         # correcciones de la versión 3 (Kaggle y CVs reales)
 uv run python -m extraccion.reglas_reales --comparar                   # reglas contra LLM en cada mitad de los CVs reales
+uv run python -m extraccion.reglas_completo                            # reglas del CV completo (brazo reglas_completo)
+uv run python -m extraccion.reglas_completo_eval                       # CV completo: Kaggle, banco y CVs reales
 uv run python -m extraccion.graficas                                   # figuras de AVANCES.md
 ```
 

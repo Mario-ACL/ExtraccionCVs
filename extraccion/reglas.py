@@ -870,11 +870,12 @@ def extract(pdf_path) -> dict:
     return extract_pages(read_pages(pdf_path))
 
 
-def extract_pages(pages: list[dict]) -> dict:
-    """La extracción a partir de las palabras ya leídas (read_pages)."""
+def parse_sections(pages: list[dict]) -> tuple[list[dict], list[dict], dict[int, list[dict]]]:
+    """(líneas del CV, secciones, líneas de cada sección): las secciones en orden de lectura, la primera es el bloque de
+    contacto (sin encabezado), y blocks[n] son las líneas de la sección n sin su encabezado."""
     lines = lines_of_pages(pages)
     if not lines:
-        return {"idioma": "es", "secciones": [], "experiencias": []}
+        return [], [], {}
     body_size = median(line["tamano"] for line in lines)
     kinds = [header_type(line, body_size) for line in lines]
     if COMPONENTES["subtitulos"]:
@@ -889,6 +890,14 @@ def extract_pages(pages: list[dict]) -> dict:
             current[side] = len(sections) - 1  # un encabezado de la barra no cierra la sección del cuerpo, ni al revés
         else:
             blocks[current[side]].append(line)
+    return lines, sections, blocks
+
+
+def extract_pages(pages: list[dict]) -> dict:
+    """La extracción a partir de las palabras ya leídas (read_pages)."""
+    lines, sections, blocks = parse_sections(pages)
+    if not lines:
+        return {"idioma": "es", "secciones": [], "experiencias": []}
     if not COMPONENTES["solo_experiencia"]:
         jobs = extract_jobs([line for index in range(len(sections)) for line in blocks[index]])
         return {"idioma": language_of(lines), "secciones": sections, "experiencias": jobs}
