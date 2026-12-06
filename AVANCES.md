@@ -120,6 +120,8 @@ La versión 3 de las reglas se escribió viendo la estructura de la mitad de est
 
 La mitad de estos CVs se usó para escribir parte de las reglas; en la otra mitad (8 con texto) las reglas bajan, sobre todo en educación (58.8 %) y certificaciones (35.3 %).
 
+![CV completo en CVs reales: reglas contra LLM por campo, en cada mitad](docs/graficas/reglas_cv_completo.png)
+
 **Errores típicos de cada ruta:**
 
 - **Reglas:**

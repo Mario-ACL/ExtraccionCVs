@@ -227,6 +227,10 @@ Lo que sí dice la tabla es que las reglas **no pierden información** respecto 
 
 Solo los CVs con capa de texto (las reglas no tienen OCR: 3 de los 22 son escaneos, todos en la mitad de control).
 
+![CV completo en CVs reales: reglas contra LLM por campo, en cada mitad](docs/graficas/reglas_cv_completo.png)
+
+En la mitad de diseño las reglas quedan cerca de los LLM en casi todo; en la de control, que no se vio, solo en idiomas y contactos. La distancia crece hacia abajo: lo que depende del diseño de cada CV (educación, certificaciones y experiencia) es donde las reglas no generalizan.
+
 ### 5.1 Mitad de diseño (11 CVs): antes y después de la segunda ronda
 
 | Métrica | Reglas, primera ronda | Reglas, segunda ronda | LLM local | API (v3.3) |

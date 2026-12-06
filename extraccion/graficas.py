@@ -322,6 +322,57 @@ def rules_real_halves(source: str = "comparacion", out_name: str = "reglas_reale
     plt.close(fig)
 
 
+FULL_EVAL = EVAL / "reglas_completo"
+
+
+def rules_full_cv() -> None:
+    """CV completo en los CVs reales con texto: reglas contra LLM por campo, en la mitad de diseño y en la de control.
+
+    Puntos desplazados por ruta (no barras): ocho campos por tres rutas en dos paneles. Solo se rotula el valor de las
+    reglas; los de los LLM están en las tablas de REGLAS_CV_COMPLETO.md §5."""
+    data = json.load(open(FULL_EVAL / "reales_texto.json", encoding="utf-8"))
+    # De arriba abajo, en el orden de las reglas en control: primero lo que tiene forma fija, al final lo que depende del diseño.
+    fields = [("idiomas_f1", "Idiomas"), ("contactos_f1", "Contactos"), ("datos_personales", "Datos personales"),
+              ("resumen_similitud", "Resumen"), ("habilidades_f1", "Habilidades"), ("educacion_f1", "Educación"),
+              ("certificaciones_f1", "Certificaciones"), ("exp_todo_correcto", "Experiencia\n(completamente correcta)")]
+    arms = [("reglas_completo", "Reglas (sin LLM)", RULES_GREEN), ("local", ROUTES[1][1], ROUTES[1][2]),
+            ("v33", ROUTES[2][1], ROUTES[2][2])]
+    halves = [("diseno", "Mitad de diseño (11 CVs, vistos al escribir las reglas)"),
+              ("control", "Mitad de control (8 CVs, no vistos)")]
+    rows = [len(fields) - 1 - n for n in range(len(fields))]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5.4), sharey=True)
+    for ax, (half, title) in zip(axes, halves):
+        style(ax, title)
+        ax.title.set_fontsize(10.5)
+        ax.yaxis.grid(False)
+        ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+        ax.spines["bottom"].set_visible(False)
+        ax.hlines(rows, 0, 1, color=GRID, linewidth=0.8, zorder=1)
+        for (arm, label, color), dy in zip(arms, (0.24, 0, -0.24)):
+            values = [data[half][arm][key] or 0 for key, _ in fields]
+            ys = [row + dy for row in rows]
+            ax.scatter(values, ys, s=64, color=color, edgecolors=SURFACE, linewidths=2, label=label, zorder=3)
+            if arm == "reglas_completo":
+                for value, y in zip(values, ys):
+                    ax.annotate(f"{value:.0%}", (value, y), xytext=(-8, 0), textcoords="offset points", ha="right",
+                                va="center", fontsize=8, color=INK)
+        ax.set_yticks(rows, [label for _, label in fields])
+        ax.set_xlim(-0.02, 1.04)
+        ax.set_ylim(-0.6, len(fields) - 0.4)
+        ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.25))
+        ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.045), ncol=len(arms),
+               labelcolor=INK_2, fontsize=9, markerscale=1.2)
+    figure_title(fig, "CV completo, CVs reales con texto: reglas contra LLM, por campo")
+    fig.text(0.012, 0.012, "Acuerdo con la clave de Claude Opus 5.5 (sin revisión humana), no exactitud. F1 por campo, salvo "
+             "datos personales (los 10 campos),\nresumen (similitud) y experiencia (puestos completamente correctos).",
+             fontsize=8, color=INK_2, linespacing=1.4)
+    fig.tight_layout(rect=(0, 0.11, 1, 0.96), w_pad=4)
+    fig.savefig(OUT / "reglas_cv_completo.png", dpi=160)
+    plt.close(fig)
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     matplotlib.use("Agg")  # sin ventana: solo escribe los PNG (al importar el módulo, p. ej. desde el cuaderno, no se toca)
@@ -340,6 +391,8 @@ def main() -> None:
         rules_real_halves()
     if (EVAL / "reglas_reales" / "comparacion_texto.json").exists():
         rules_real_halves("comparacion_texto", "reglas_reales_mitades_texto.png")
+    if (FULL_EVAL / "reales_texto.json").exists():
+        rules_full_cv()
     if any(row["brazo"] == "reglas_v3" for row in csv.DictReader(open(EVAL / "kaggle_prueba" / "por_cv.csv", encoding="utf-8-sig"))):
         rules_versions_vs_llm()
     else:
