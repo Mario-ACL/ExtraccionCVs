@@ -22,6 +22,7 @@ El reporte de avances, con todas las cifras, las salvedades y los próximos paso
 | `demo_extraccion_cvs.ipynb` | Cuaderno de demostración (sus funciones de apoyo están en `extraccion/demo.py`) |
 | `propuesta_proyecto.md`, `rutas_de_solucion.md` | Propuesta e investigación de rutas |
 | `REGLAS_CV_COMPLETO.md` | Reglas para todo el CV (no solo la experiencia), contra el HTML de Kaggle y contra los LLM |
+| `DECISIONES_REGLAS.md` | El orden en que se aplican las reglas, con un ejemplo de qué regla decide cada campo |
 | `EXPERIMENTO_*.md` (las reglas en `EXPERIMENTO_REGLAS.md`), `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
 | `CVs/`, `CVs_Necodex/`, `salidas/` | Datos y resultados; excluidos de git porque contienen información de los CVs |
 

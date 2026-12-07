@@ -71,7 +71,7 @@ Para no sobreajustar, cada conjunto tuvo un papel fijo:
 
 ## 2. Cómo funcionan las reglas
 
-El código está en `extraccion/reglas_completo.py`. Parte de las palabras del PDF con su posición y estilo (las mismas de las reglas de la experiencia) y sigue estos pasos:
+El código está en `extraccion/reglas_completo.py`. El orden exacto en que se aplica cada regla, con un CV inventado de ejemplo y qué regla decidió cada campo, está en `DECISIONES_REGLAS.md` §2. Las reglas parten de las palabras del PDF con su posición y estilo (las mismas de las reglas de la experiencia) y siguen estos pasos:
 
 1. **Secciones.** Las de la versión 3 (líneas, columnas, barra lateral y encabezados del léxico bilingüe), más tres arreglos para diseños que la versión 3 no ve (§2.2).
 2. **Zonas de contacto.** El bloque inicial (antes del primer encabezado), las secciones de contacto y la barra lateral.

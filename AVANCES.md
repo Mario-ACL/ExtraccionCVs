@@ -240,6 +240,7 @@ uv run python -m extraccion.graficas
 | `RESULTADOS_REGLAS_VS_LLM.md` | Las versiones 1, 2 y 3 de las reglas contra el LLM local y la API, solo en PDFs con texto: qué cambia entre versiones, Kaggle por formato, Kaggle completo, CVs reales por mitad, tiempo y costo |
 | `EJEMPLOS_REGLAS.md` | Cada regla en un CV real de Kaggle: el fragmento exacto del PDF donde se necesita y donde falla, con lo que extraen las reglas sin y con ella |
 | `REGLAS_CV_COMPLETO.md` | Reglas para todo el CV (experimento 20): cada componente con su ejemplo, Kaggle por partición, banco contra los LLM, CVs reales por mitad y ablación |
+| `DECISIONES_REGLAS.md` | El orden en que se aplican las reglas (experiencia y resto del CV), un CV inventado con la regla que decidió cada campo, y qué tan explicables son |
 | `COMO_FUNCIONAN_LAS_REGLAS.md` | Cómo funciona la ruta de reglas, paso a paso, con ejemplos que se corrieron con el código |
 | `EXPERIMENTO_REGLAS.md` | Ruta de reglas: generalización en todo Kaggle, análisis de errores, ablación, versión 2 y versión 3 para CVs reales |
 | `RESULTADOS_TODOS.md` | Tabla de todos los experimentos |
