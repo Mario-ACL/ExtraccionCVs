@@ -4,7 +4,7 @@ Proyecto de la clase de Procesamiento de Lenguaje Natural: extraer y estructurar
 
 | Ruta | Cómo funciona | Kaggle (40 PDFs digitales) | Segundos por CV |
 |---|---|---|---|
-| Reglas | Posición y estilo del texto, detector de columnas, léxico bilingüe de encabezados, gramática de fechas | 80.0 % | 0.3 |
+| Reglas | Posición y estilo del texto, detector de columnas, léxico bilingüe de encabezados, gramática de fechas | 80.0 % (versión 3: 85.8 %) | 0.3 |
 | LLM local | Qwen3.5-9B con visión en llama.cpp, en la GPU de la PC | 93.7 % | 76 |
 | LLM por API | Claude Haiku 5.5 con salida estructurada | 97.4 % | 26 |
 
@@ -21,7 +21,10 @@ El reporte de avances, con todas las cifras, las salvedades y los próximos paso
 | `AVANCES.md` | Reporte de avances |
 | `demo_extraccion_cvs.ipynb` | Cuaderno de demostración (sus funciones de apoyo están en `extraccion/demo.py`) |
 | `propuesta_proyecto.md`, `rutas_de_solucion.md` | Propuesta e investigación de rutas |
-| `EXPERIMENTO_*.md`, `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
+| `REGLAS_CV_COMPLETO.md` | Reglas para todo el CV (no solo la experiencia), contra el HTML de Kaggle y contra los LLM |
+| `DECISIONES_REGLAS.md` | El orden en que se aplican las reglas, con un ejemplo de qué regla decide cada campo |
+| `EXPERIMENTO_CRF.md` | Reglas aprendidas: un CRF entrenado con etiquetas sacadas del HTML de Kaggle, contra las reglas escritas a mano, y entrenado otra vez con diseños generados desde el mismo HTML |
+| `EXPERIMENTO_*.md` (las reglas en `EXPERIMENTO_REGLAS.md`), `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
 | `CVs/`, `CVs_Necodex/`, `salidas/` | Datos y resultados; excluidos de git porque contienen información de los CVs |
 
 ## Uso
@@ -33,6 +36,16 @@ uv run python -m extraccion.local_llm --servidor                       # ruta lo
 uv run python -m extraccion.local_llm --brazo local --fuente kaggle_prueba
 uv run python -m extraccion.kaggle_report --brazos v33 local reglas    # exactitud contra el HTML de Kaggle
 uv run python -m extraccion.score --brazos v33 local reglas            # acuerdo con la clave de Opus
+uv run python -m extraccion.reglas_kaggle                              # reglas en los 2,484 CVs de Kaggle
+uv run python -m extraccion.reglas_ablacion                            # ablación de las reglas
+uv run python -m extraccion.reglas_mejoras                             # correcciones de la versión 2, una por una
+uv run python -m extraccion.reglas_mejoras --version reglas_v3         # correcciones de la versión 3 (Kaggle y CVs reales)
+uv run python -m extraccion.reglas_reales --comparar                   # reglas contra LLM en cada mitad de los CVs reales
+uv run python -m extraccion.reglas_completo                            # reglas del CV completo (brazo reglas_completo)
+uv run python -m extraccion.reglas_completo_eval                       # CV completo: Kaggle, banco y CVs reales
+uv run python -m extraccion.crf_eval --validacion                      # reglas aprendidas (CRF): validación cruzada en Kaggle
+uv run python -m extraccion.crf_disenos --generar                      # CRF: diseños generados desde el HTML de Kaggle
+uv run python -m extraccion.crf_eval --disenos                         # CRF: validación con diseños y plantillas apartadas
 uv run python -m extraccion.graficas                                   # figuras de AVANCES.md
 ```
 

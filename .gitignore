@@ -3,6 +3,7 @@
 
 # Ambiente
 .venv/
+.herramientas/
 __pycache__/
 
 # Datos con información personal o pesados
