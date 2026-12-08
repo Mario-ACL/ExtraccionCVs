@@ -23,6 +23,7 @@ El reporte de avances, con todas las cifras, las salvedades y los próximos paso
 | `propuesta_proyecto.md`, `rutas_de_solucion.md` | Propuesta e investigación de rutas |
 | `REGLAS_CV_COMPLETO.md` | Reglas para todo el CV (no solo la experiencia), contra el HTML de Kaggle y contra los LLM |
 | `DECISIONES_REGLAS.md` | El orden en que se aplican las reglas, con un ejemplo de qué regla decide cada campo |
+| `EXPERIMENTO_CRF.md` | Reglas aprendidas: un CRF entrenado con etiquetas sacadas del HTML de Kaggle, contra las reglas escritas a mano, y entrenado otra vez con diseños generados desde el mismo HTML |
 | `EXPERIMENTO_*.md` (las reglas en `EXPERIMENTO_REGLAS.md`), `RESULTADOS_TODOS.md`, `PARAMETROS_Y_ESTADISTICAS.md`, `REVISION_RESULTADOS.md` | Detalle de cada experimento |
 | `CVs/`, `CVs_Necodex/`, `salidas/` | Datos y resultados; excluidos de git porque contienen información de los CVs |
 
@@ -42,6 +43,9 @@ uv run python -m extraccion.reglas_mejoras --version reglas_v3         # correcc
 uv run python -m extraccion.reglas_reales --comparar                   # reglas contra LLM en cada mitad de los CVs reales
 uv run python -m extraccion.reglas_completo                            # reglas del CV completo (brazo reglas_completo)
 uv run python -m extraccion.reglas_completo_eval                       # CV completo: Kaggle, banco y CVs reales
+uv run python -m extraccion.crf_eval --validacion                      # reglas aprendidas (CRF): validación cruzada en Kaggle
+uv run python -m extraccion.crf_disenos --generar                      # CRF: diseños generados desde el HTML de Kaggle
+uv run python -m extraccion.crf_eval --disenos                         # CRF: validación con diseños y plantillas apartadas
 uv run python -m extraccion.graficas                                   # figuras de AVANCES.md
 ```
 

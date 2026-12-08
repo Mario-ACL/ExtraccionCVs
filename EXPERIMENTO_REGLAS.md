@@ -377,7 +377,7 @@ Es la segunda vez que se mide la partición de prueba (la primera fue la versió
 
 1. **Más CVs reales etiquetados**, para saber cuántos diseños distintos hay. Con 22 CVs no se puede estimar cuántas reglas harían falta para cubrir el acervo; con 100 se vería si los diseños se repiten.
 2. **OCR local** (Tesseract o RapidOCR): 3 de los 11 CVs de control son escaneos, y las reglas les sacan 0.
-3. **Clasificador de líneas aprendido.** Etiquetar cada línea del PDF con lo que marca el HTML de Kaggle (cargo, fechas, empresa, descripción, encabezado), sin trabajo manual, y entrenar un modelo con rasgos de diseño: tamaño, negritas, sangría, si tiene fecha, si tiene palabras de cargo. Compararlo con las reglas escritas a mano en la mitad de control; ver si encuentra los puestos sin fechas.
+3. **Clasificador de líneas aprendido** (hecho: experimento 21, `EXPERIMENTO_CRF.md`, como un CRF que etiqueta cada palabra). Etiquetar cada línea del PDF con lo que marca el HTML de Kaggle (cargo, fechas, empresa, descripción, encabezado), sin trabajo manual, y entrenar un modelo con rasgos de diseño: tamaño, negritas, sangría, si tiene fecha, si tiene palabras de cargo. Compararlo con las reglas escritas a mano en la mitad de control; ver si encuentra los puestos sin fechas.
 4. **Léxico de encabezados:** en desarrollo no se detectan "Core Accomplishments" (53 CVs), "Activities and Honors" (31), "Career Focus" (15), "Computer Skills" (13)….
 5. **Salvedades:**
    - la partición de prueba de Kaggle ya se usó dos veces (versiones 2 y 3);

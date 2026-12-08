@@ -1,6 +1,6 @@
 # Avances del proyecto: de CV en PDF a datos estructurados con PLN
 
-**Proyecto de la clase de Procesamiento de Lenguaje Natural** · Corte al 6 de diciembre de 2026
+**Proyecto de la clase de Procesamiento de Lenguaje Natural** · Corte al 7 de diciembre de 2026
 **Pregunta:** ¿qué tan bien se puede extraer, de forma automática y barata, la información de un CV en PDF (secciones, experiencia laboral, educación, idiomas, habilidades…) en CVs reales y variados?
 
 ---
@@ -31,6 +31,10 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 - **Las reglas también extraen el CV completo** (experimento 20): datos personales, contactos, resumen, educación, idiomas, habilidades, certificaciones y las demás listas, con el mismo esquema que los LLM.
   - En los 1,237 CVs de prueba de Kaggle: título 96 %, resumen 98 %, habilidades 90 %, educación 86 % y certificaciones 60 % (F1, contra el HTML).
   - En los 8 CVs reales con texto de la mitad de control, que no se vieron, se acercan a los LLM en lo que tiene forma fija: contactos 98 %, idiomas 100 %, nombre 88 %. Se quedan lejos en lo que depende del diseño: educación 59 % y certificaciones 35 %, contra 92–100 % y 67–75 % de los LLM.
+- **Reglas aprendidas** (experimento 21): un CRF lineal que etiqueta cada palabra de la experiencia, entrenado con etiquetas sacadas solas del HTML de Kaggle y con rasgos que no dependen del idioma.
+  - En la plantilla de Kaggle gana a las reglas escritas a mano: 91.8 % contra 85.5 % en los 1,237 CVs de prueba, y 81.8 % contra 79.5 % en los CVs traducidos al español, sin haber visto español.
+  - Fuera de esa plantilla se cae: 6.1 % en dos columnas y 0 % en los CVs reales. Aprendió las marcas de la única plantilla que vio. Un modelo aprendido necesita ejemplos tan variados como los CVs donde se usa.
+  - Entrenado además con un diseño aleatorio de cada CV de desarrollo, generado desde el mismo HTML (experimento 22), sube en dos columnas de 6.1 % a 93.9 % (reglas 83.7 %, LLM local 91.8 %) y baja en la plantilla de Kaggle de 91.8 % a 88.2 %. En los CVs reales apenas mejora (4 % completamente correctas en control, contra 18.8 % de las reglas).
 - **Las cifras de los CVs reales son acuerdo con una clave hecha con Claude Opus 5.5, no exactitud real.** La clave no está revisada a mano. La exactitud real se midió en Kaggle, contra el HTML.
 
 ## 2. Qué se construyó
@@ -49,6 +53,7 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 | Variantes de prueba | `extraccion/kaggle_variants.py` | 60 archivos en 5 formatos: original, traducido al español, escaneo, dos columnas y foto de celular, cada uno con su referencia exacta |
 | Evaluación | `extraccion/score.py`, `extraccion/kaggle_report.py`, `extraccion/evaluate.py` | Emparejamiento difuso de puestos, exactitud por campo, "completamente correcta", cobertura del texto y fugas de identificadores |
 | Evaluación de las reglas | `extraccion/reglas_kaggle.py`, `extraccion/reglas_ablacion.py`, `extraccion/reglas_mejoras.py`, `extraccion/reglas_reales.py`, `extraccion/reglas_lexico.py` | Las reglas en los 2,484 CVs de Kaggle (particiones de desarrollo y prueba), el primer error de cada puesto, la ablación de cada componente, el barrido de parámetros, cada corrección de las versiones 2 y 3 medida sola, los CVs reales en dos mitades (diseño y control) y el léxico de cargos aprendido de Kaggle |
+| Reglas aprendidas | `extraccion/crf.py`, `extraccion/crf_eval.py`, `extraccion/crf_disenos.py` | Etiqueta cada palabra del PDF de Kaggle con el campo que marca su HTML (cargo, empresa, lugar, fechas, descripción, inicio de puesto), entrena un CRF lineal con rasgos de diseño y léxicos bilingües, y arma los puestos de sus etiquetas. `crf_disenos` rearma el HTML de desarrollo en otros diseños (plantillas fijas y un diseño aleatorio por CV) y los convierte a PDF sin perder las etiquetas |
 | Gráficas | `extraccion/graficas.py` | Las figuras de este documento |
 | Demostración | `demo_extraccion_cvs.ipynb`, `extraccion/demo.py` | Cuaderno que recorre los datos, la exploración, las tres rutas y los resultados, sin llamar a ninguna API |
 
@@ -88,6 +93,8 @@ Se construyó un pipeline completo y un banco de pruebas, y se compararon **tres
 | 18 | Reglas, versión 2 | ¿Las correcciones del análisis de errores mejoran en CVs no vistos? | Siete reglas de una o dos líneas, cada una medida sola en desarrollo. En la partición de prueba, medida una vez: de 81.1 % a 85.1 % (con cargo estricto, de 69.7 % a 79.3 %). En el banco, de 80.0 % a 85.3 %; en CVs reales encuentra más puestos (54.8 % → 60.3 %) pero sigue en ~4 % completamente correctas | Versión 2 de las reglas (`reglas_v2`) |
 | 19 | Reglas, versión 3 (CVs reales) | ¿Se pueden escribir reglas para los diseños reales sin leer los CVs y sin sobreajustar? | 16 reglas salidas de 11 CVs reales (mitad de diseño), analizados solo por la forma de sus líneas. Completamente correctas: de 2.2 % a 43.4 % en diseño y de 6.5 % a 18.8 % en la mitad de control, que no se vio (LLM local 85.0 %, API 91.9 %). Kaggle no empeora: 85.5 % en prueba | Versión 3 (`reglas_v3`). Ver `EXPERIMENTO_REGLAS.md` §5 |
 | 20 | Reglas para el CV completo | ¿Hasta dónde llegan las reglas si extraen todo el CV, no solo la experiencia? | 47 componentes: 22 escritos con Kaggle (desarrollo) y 25 salidos de la forma de la mitad de diseño. Kaggle, prueba: título 96.4 %, resumen 97.8 %, habilidades 90.0 %, educación 85.6 %, idiomas 84.5 % y certificaciones 60.4 %. Mitad de control (8 CVs con texto): datos personales 85.0 %, contactos 97.8 %, idiomas 100 %, habilidades 77.7 %, educación 58.8 % y certificaciones 35.3 % (LLM: 92–100 % salvo certificaciones, 67–75 %) | Brazo `reglas_completo`. Ver `REGLAS_CV_COMPLETO.md` |
+| 21 | Reglas aprendidas (CRF) | ¿Un modelo que aprende las decisiones de las reglas, en lugar de escribirlas, generaliza mejor? | Etiquetas de cada palabra sacadas del HTML de Kaggle (98.4 % alineadas), CRF lineal con rasgos de diseño y léxicos bilingües, sin la palabra misma. Kaggle prueba (cuarto uso): 91.8 % contra 85.5 % de las reglas v3. Banco: originales 94.8 % (reglas 89.7 %), español 81.8 % (79.5 %), dos columnas 6.1 % (83.7 %). CVs reales: 0 % completamente correctas en las dos mitades (control: tercer uso); encuentra un tercio de los puestos | Funciona en la plantilla que vio y no fuera de ella: hacen falta diseños variados para entrenar. Ver `EXPERIMENTO_CRF.md` |
+| 22 | CRF con diseños generados | ¿Entrenar con otros diseños, generados desde el mismo HTML de Kaggle desarrollo, hace que el CRF generalice? | Seis plantillas fijas: en dos plantillas apartadas, 43.4 % (sin diseños, 41.6 %; reglas v3, 55.6 %): aprende las plantillas, no el diseño. Un diseño aleatorio por documento (orden de los campos, renglones, alineación, estilos, barra lateral, fechas y títulos en inglés o español): 55.2 % en las apartadas, y 88.7 % contra 91.8 % en los originales. Medido una vez con el diseño aleatorio: Kaggle prueba (quinto uso) 88.2 %; banco de dos columnas 93.9 % (antes 6.1 %; reglas 83.7 %); CVs reales, control (cuarto uso), 4.0 % completamente correctas (antes 0 %; reglas 18.8 %) | Brazo `crf_disenos` (diseño aleatorio). Generaliza a diseños nuevos con contenido de Kaggle, no todavía a los CVs reales. Ver `EXPERIMENTO_CRF.md` §10 |
 
 ## 5. Comparación de las tres rutas en CVs reales
 
@@ -181,16 +188,18 @@ La mitad de estos CVs se usó para escribir parte de las reglas; en la otra mita
   - las reglas de los prompts v3.1–v3.3 y de la ruta de reglas se escribieron viendo errores en estos mismos CVs;
   - para la ruta de reglas ya hay un conjunto apartado: 81.1 % en 1,237 CVs de prueba de Kaggle, contra 84.5 % en los 20 originales del banco; 85.1 % con la versión 2 y 85.5 % con la 3 (`EXPERIMENTO_REGLAS.md`). Para los LLM falta;
   - la versión 3 de las reglas se diseñó con 11 CVs reales; la cifra sin sesgo es la de los otros 11 (18.8 %), que ya se usó una vez. Otra versión necesitaría CVs reales nuevos;
+  - el CRF (experimento 21) se midió en Kaggle prueba (su cuarto uso) y en la mitad de control (su tercer uso), y el CRF con diseño aleatorio (experimento 22) en las dos otra vez (quinto y cuarto uso); otra versión medida ahí tendría que reportarse así;
   - las reglas del CV completo (experimento 20) se escribieron con la misma mitad de diseño, y la de control se midió una vez, al final (su segundo uso). Las certificaciones muestran el sobreajuste: 94.1 % en diseño contra 35.3 % en control. Además, 7 de los 25 componentes de esa ronda no ganan nada ni en diseño ni en Kaggle desarrollo (§6 de `REGLAS_CV_COMPLETO.md`): siguen encendidos porque control se midió con ellos.
 - **La prueba del cargo acepta palabras de más** (compara conjuntos de palabras). Con un cargo estricto, las reglas bajan unos 10 puntos en Kaggle (versión 1: 69.7 % en prueba). Las cifras de los LLM usan la misma prueba generosa.
 - **Kaggle es una sola plantilla.** Sus variantes en español se tradujeron con Haiku, así que su referencia tampoco es del todo independiente de Claude.
 
 ## 10. Próximos pasos
 
-1. **Ruta de reglas (sugerencia del asesor):** las versiones 2 y 3 y las reglas del CV completo ya están hechas (experimentos 18, 19 y 20). Siguen:
+1. **Ruta de reglas (sugerencia del asesor):** las versiones 2 y 3, las reglas del CV completo, las reglas aprendidas con un CRF y su entrenamiento con diseños generados ya están hechos (experimentos 18 a 22). Siguen:
+   - ver en la mitad de diseño qué tienen los CVs reales que el diseño aleatorio no cubre, y agregarlo al sorteo; o combinar el CRF con las reglas, eligiendo por documento (`EXPERIMENTO_CRF.md` §10.8);
+   - una prueba externa con diseños variados y verdad en JSON: ResumeBench (Careerflow, en Hugging Face, CC-BY-4.0; 20 CVs públicos, en inglés), para medir reglas, CRF y LLM fuera de Kaggle sin gastar más los CVs reales;
    - más CVs reales etiquetados, para saber cuántos diseños distintos hay y medir sin sesgo;
-   - OCR local, para los escaneos;
-   - un clasificador de líneas aprendido con las etiquetas del HTML de Kaggle, para comparar reglas escritas a mano con reglas aprendidas (`EXPERIMENTO_REGLAS.md` §6).
+   - OCR local, para los escaneos.
 2. **Revisar la clave a mano.** Es el paso que más incertidumbre quita (~2 días); las hojas de revisión ya están listas.
 3. **Conjunto de prueba apartado** para los LLM y, si es posible, CVs reales nuevos etiquetados a mano. Para las reglas ya está hecho en Kaggle.
 4. **OCR local** (Tesseract o RapidOCR) para que las reglas y el LLM local lean escaneos y fotos, midiendo los errores de caracteres y palabras (CER/WER) contra el texto exacto de Kaggle.
@@ -225,6 +234,16 @@ uv run python -m extraccion.reglas_ejemplos                          # EJEMPLOS_
 uv run python -m extraccion.reglas_completo                          # reglas del CV completo en el banco y los CVs reales
 uv run python -m extraccion.reglas_completo_eval                     # CV completo: Kaggle (2,484), banco y CVs reales (~2 min)
 uv run python -m extraccion.reglas_completo_eval --ablacion          # cada componente de la segunda ronda (~20 min)
+uv run python -m extraccion.crf_eval --etiquetas                     # CRF: etiquetas de Kaggle desde el HTML (~40 s)
+uv run python -m extraccion.crf_eval --validacion                    # CRF: validación cruzada en desarrollo (~15 min)
+uv run python -m extraccion.crf_eval --final seccion                 # CRF: modelo final (~5 min)
+uv run python -m extraccion.crf_eval --prueba seccion                # CRF en Kaggle prueba
+uv run python -m extraccion.crf_eval --brazo seccion                 # CRF: banco y CVs reales
+uv run python -m extraccion.crf_disenos --generar                    # CRF: diseños generados desde el HTML (~10 min)
+uv run python -m extraccion.crf_eval --disenos                       # CRF: validación con plantillas apartadas (~35 min)
+uv run python -m extraccion.crf_eval --final seccion --con-disenos   # CRF con diseño aleatorio: modelo final (~8 min)
+uv run python -m extraccion.crf_eval --prueba seccion --con-disenos  # ... en Kaggle prueba
+uv run python -m extraccion.crf_eval --brazo seccion --con-disenos   # ... banco y CVs reales (brazo crf_disenos)
 uv run python -m extraccion.graficas
 ```
 
@@ -241,6 +260,7 @@ uv run python -m extraccion.graficas
 | `EJEMPLOS_REGLAS.md` | Cada regla en un CV real de Kaggle: el fragmento exacto del PDF donde se necesita y donde falla, con lo que extraen las reglas sin y con ella |
 | `REGLAS_CV_COMPLETO.md` | Reglas para todo el CV (experimento 20): cada componente con su ejemplo, Kaggle por partición, banco contra los LLM, CVs reales por mitad y ablación |
 | `DECISIONES_REGLAS.md` | El orden en que se aplican las reglas (experiencia y resto del CV), un CV inventado con la regla que decidió cada campo, y qué tan explicables son |
+| `EXPERIMENTO_CRF.md` | Reglas aprendidas (experimentos 21 y 22): etiquetas desde el HTML, rasgos, CRF, validación cruzada, Kaggle prueba, banco, CVs reales, por qué se cae fuera de Kaggle y el entrenamiento con diseños generados |
 | `COMO_FUNCIONAN_LAS_REGLAS.md` | Cómo funciona la ruta de reglas, paso a paso, con ejemplos que se corrieron con el código |
 | `EXPERIMENTO_REGLAS.md` | Ruta de reglas: generalización en todo Kaggle, análisis de errores, ablación, versión 2 y versión 3 para CVs reales |
 | `RESULTADOS_TODOS.md` | Tabla de todos los experimentos |
