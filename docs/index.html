@@ -21,16 +21,16 @@ body { overflow: hidden; }
 /* Escenario de 1280 x 720, escalado a la ventana */
 .stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px;
   transform: translate(-50%, -50%) scale(var(--scale)); transform-origin: center center; }
-.slide { position: absolute; inset: 0; background: var(--paper); padding: 52px 72px 60px; display: none;
+.slide { position: absolute; inset: 0; background: var(--paper); padding: 50px 72px 60px; display: none;
   flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .slide.active { display: flex; animation: entra .25s ease-out; }
 @keyframes entra { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .kicker { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--reglas3); margin-bottom: 8px; }
 h1 { font-size: 60px; line-height: 1.05; margin: 0 0 18px; letter-spacing: -.02em; }
-h2 { font-size: 35px; line-height: 1.12; margin: 0 0 22px; letter-spacing: -.01em; }
+h2 { font-size: 34px; line-height: 1.12; margin: 0 0 20px; letter-spacing: -.01em; }
 h3 { font-size: 19px; margin: 0 0 8px; }
-p, li { font-size: 19px; line-height: 1.45; }
+p, li { font-size: 18.5px; line-height: 1.45; }
 p { margin: 0 0 12px; }
 ul, ol { margin: 0; padding-left: 22px; }
 li { margin-bottom: 8px; }
@@ -45,26 +45,24 @@ b, strong { font-weight: 650; }
 
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .g-6-4 { display: grid; grid-template-columns: 6fr 4fr; gap: 36px; }
 .g-4-6 { display: grid; grid-template-columns: 4fr 6fr; gap: 36px; }
-.g-7-3 { display: grid; grid-template-columns: 7fr 3fr; gap: 30px; }
-.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
 .card p, .card li { font-size: 16.5px; }
 .card h3 { display: flex; align-items: center; gap: 10px; }
 .tag { display: inline-block; font-size: 12.5px; font-weight: 650; padding: 3px 9px; border-radius: 99px; background: var(--soft); color: var(--muted); }
 .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
 .c-reglas { background: var(--reglas); } .c-reglas3 { background: var(--reglas3); } .c-local { background: var(--local); }
-.c-api { background: var(--api); } .c-crf { background: var(--crf); } .c-crfd { background: var(--crfd); } .c-gris { background: #9aa1a8; }
+.c-api { background: var(--api); } .c-crf { background: var(--crf); } .c-crfd { background: var(--crfd); }
 .t-reglas { color: var(--reglas3); } .t-local { color: var(--local); } .t-api { color: var(--api); } .t-crf { color: var(--crf); }
 .top-reglas { border-top: 5px solid var(--reglas); } .top-local { border-top: 5px solid var(--local); }
 .top-api { border-top: 5px solid var(--api); } .top-crf { border-top: 5px solid var(--crf); }
 
-.big { font-size: 46px; font-weight: 750; letter-spacing: -.02em; line-height: 1; }
+.big { font-size: 44px; font-weight: 750; letter-spacing: -.02em; line-height: 1; }
 .stat { display: flex; flex-direction: column; gap: 6px; }
 .stat .lbl { font-size: 14.5px; color: var(--muted); line-height: 1.35; }
 
-.callout { border-left: 5px solid var(--api); background: #eef4fc; padding: 14px 18px; border-radius: 0 10px 10px 0; font-size: 17.5px; line-height: 1.45; }
+.callout { border-left: 5px solid var(--api); background: #eef4fc; padding: 13px 17px; border-radius: 0 10px 10px 0; font-size: 17px; line-height: 1.45; }
 .callout.warn { border-color: var(--warn); background: #fbf0e8; }
 .callout.ok { border-color: var(--ok); background: #e9f6ef; }
 .callout.crf { border-color: var(--crf); background: #f2eefb; }
@@ -78,24 +76,27 @@ tr.sep td { border-top: 2px solid #cfcbc2; }
 .best { color: var(--ok); font-weight: 700; }
 .worst { color: var(--warn); font-weight: 700; }
 
-/* Barras horizontales */
-.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+/* Barras horizontales (data-bars) */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.brow { display: grid; grid-template-columns: var(--lw, 210px) 1fr; gap: 14px; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.brow { display: grid; grid-template-columns: var(--lw, 210px) 1fr; gap: 14px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .brow:last-child { border-bottom: none; }
 .blabel { font-size: 15.5px; line-height: 1.25; }
 .blabel small { display: block; font-size: 12.5px; }
-.bgroup { display: flex; flex-direction: column; gap: 3px; }
+.blabel .status { margin-bottom: 3px; }
+.bgroup { display: flex; flex-direction: column; gap: 2px; }
 .bar { display: flex; align-items: center; gap: 8px; height: var(--bh, 15px); }
-.track { flex: 1; height: 100%; }
-.fill { height: 100%; border-radius: 0 3px 3px 0; min-width: 2px; }
-.bval { width: 56px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); }
-.bar.none .bval { color: #b0b5ba; }
+.track { flex: 1; height: 100%; background: linear-gradient(to right, transparent calc(50% - .5px), #ebe8e1 calc(50% - .5px), #ebe8e1 calc(50% + .5px), transparent calc(50% + .5px)); }
+.fill { height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.bval { width: 50px; font-size: clamp(10.5px, calc(var(--bh, 15px) * .92), 13px); line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.bar.none .track { background: none; font-size: 12px; color: #9aa1a8; line-height: var(--bh, 15px); font-style: italic; }
+.axis { display: grid; grid-template-columns: var(--lw, 210px) 1fr 50px; gap: 14px; font-size: 12px; color: #9aa1a8; margin-top: 2px; }
+.axis div { display: flex; justify-content: space-between; }
 
-/* Diagrama del pipeline */
+/* Diagrama de pasos */
 .flow { display: flex; align-items: stretch; gap: 0; }
-.flow .step { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 15px 15px; }
+.flow .step { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; }
 .flow .step h3 { font-size: 17px; }
 .flow .step p { font-size: 14.5px; line-height: 1.4; margin-bottom: 6px; }
 .flow .step .how { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--reglas3); margin-top: 8px; }
@@ -103,44 +104,36 @@ tr.sep td { border-top: 2px solid #cfcbc2; }
 
 pre.json { font-family: var(--mono); font-size: 13px; line-height: 1.48; background: #1f2630; color: #dfe6ee; border-radius: 12px; padding: 16px 18px; margin: 0; white-space: pre; overflow: hidden; }
 pre.json .k { color: #8ec5ff; } pre.json .s { color: #b8e6a0; } pre.json .b { color: #ffc27a; }
-pre.cv { font-family: var(--mono); font-size: 13.4px; line-height: 1.45; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0; white-space: pre; overflow: hidden; color: #2b333c; }
+pre.cv { font-family: var(--mono); font-size: 13px; line-height: 1.45; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0; white-space: pre; overflow: hidden; color: #2b333c; }
 pre.cv b { color: #000; }
 pre.cv .h { color: var(--reglas3); font-weight: 700; }
 
-.thumbs { display: flex; gap: 16px; align-items: flex-start; }
+.thumbs { display: flex; gap: 14px; align-items: flex-start; }
 .thumb { flex: 1; }
 .thumb img { width: 100%; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: block; }
-.thumb .cap { font-size: 13.5px; color: var(--muted); margin-top: 6px; line-height: 1.3; }
-.figure img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.thumbs.short img { height: 230px; object-fit: cover; object-position: top; }
+.thumb .cap { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.3; }
 
-.chips { font-family: var(--mono); font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 4px; margin-bottom: 12px; }
+.chips { font-family: var(--mono); font-size: 14.5px; display: flex; flex-wrap: wrap; gap: 6px 4px; margin-bottom: 10px; }
 .chip { display: inline-flex; flex-direction: column; align-items: center; border-radius: 6px; padding: 4px 7px 3px; background: #fff; border: 1px solid var(--line); }
 .chip em { font-style: normal; font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; margin-top: 2px; }
 .l-P { border-color: #2a74d0; } .l-P em { color: #2a74d0; }
-.l-E { border-color: #e8662f; } .l-E em { color: #e8662f; }
+.l-E { border-color: #e8662f; } .l-E em { color: #c4501d; }
 .l-L { border-color: #c9a227; } .l-L em { color: #9c7c12; }
 .l-F { border-color: #1aa673; } .l-F em { color: #1a7f56; }
 .l-D { border-color: #9aa1a8; } .l-D em { color: #6c737a; }
 .l-O { border-style: dashed; } .l-O em { color: #a3a8ae; }
 
-.exp { display: grid; grid-template-columns: 34px 1fr; gap: 0 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.exp .num { font-weight: 750; color: var(--muted); font-size: 15px; padding-top: 1px; }
-.exp .t { font-size: 15px; line-height: 1.35; }
-.exp .t b { font-weight: 650; }
-.exp-lg .exp { padding: 11px 0; grid-template-columns: 44px 1fr; }
-.exp-lg .exp .t, .exp-lg .exp .num { font-size: 18.5px; }
-.status { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; display: inline-block; }
+.exp { display: grid; grid-template-columns: 46px 1fr; gap: 0 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.exp .num { font-weight: 750; color: var(--muted); font-size: 14px; padding-top: 1px; }
+.exp .t { font-size: 14.5px; line-height: 1.35; }
+.status { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; display: inline-block; }
 .st-ok { background: #dff3e8; color: #17714c; } .st-mid { background: #fdf0dc; color: #9a5a0c; } .st-no { background: #f8e1dc; color: #a33a22; } .st-na { background: #e9e9ef; color: #4d5260; }
 
-/* Portada y separadores */
+/* Portada */
 .cover { background: radial-gradient(1200px 600px at 85% 15%, #e3f3ea 0%, transparent 60%), var(--paper); justify-content: center; }
 .cover .routes { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
 .cover .routes span { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; padding: 8px 14px; border-radius: 99px; background: #fff; border: 1px solid var(--line); }
-.section-slide { background: #1f2630; color: #eef2f6; justify-content: center; }
-.section-slide .kicker { color: #7fd8ae; }
-.section-slide p { color: #b9c3cd; font-size: 22px; max-width: 920px; }
-.section-slide .foot { border-color: #3a434e; color: #7d8894; }
-.answer { font-size: 36px; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; max-width: 1050px; }
 
 /* Controles */
 .controls { position: fixed; right: 12px; top: 10px; display: flex; gap: 6px; align-items: center; z-index: 10; font-family: var(--sans);
@@ -152,11 +145,11 @@ pre.cv .h { color: var(--reglas3); font-weight: 700; }
 .progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--reglas); z-index: 10; transition: width .2s; }
 .index { position: fixed; inset: 0; background: rgba(20,24,30,.98); z-index: 20; display: none; overflow: auto; padding: 40px; }
 .index.open { display: block; }
-.index ol { max-width: 1000px; margin: 0 auto; columns: 2; column-gap: 40px; color: #dfe6ee; padding-left: 28px; }
-.index li { font-size: 15.5px; margin-bottom: 5px; cursor: pointer; break-inside: avoid; }
+.index ol { max-width: 900px; margin: 0 auto; columns: 2; column-gap: 40px; color: #dfe6ee; padding-left: 28px; }
+.index li { font-size: 16px; margin-bottom: 6px; cursor: pointer; break-inside: avoid; }
 .index li:hover { color: #7fd8ae; }
 .index li .sec { color: #7d8894; font-size: 12.5px; margin-left: 6px; }
-.index h2 { color: #fff; max-width: 1000px; margin: 0 auto 20px; font-size: 26px; }
+.index h2 { color: #fff; max-width: 900px; margin: 0 auto 20px; font-size: 26px; }
 
 @media print {
   html, body { background: #fff; overflow: visible; height: auto; }
@@ -171,22 +164,22 @@ pre.cv .h { color: var(--reglas3); font-weight: 700; }
 <div class="progress" id="progress"></div>
 <main class="stage" id="stage">
 
-<!-- ============ INICIO ============ -->
-
+<!-- 1 -->
 <section class="slide cover" data-title="Portada" data-sec="Inicio">
   <div class="kicker">Procesamiento de Lenguaje Natural · Proyecto de la clase</div>
   <h1>¿Hace falta un LLM<br>para leer un CV?</h1>
-  <p style="font-size:24px; max-width:960px" class="muted">Extraer un currículum completo en PDF con técnicas tradicionales de PLN (reglas escritas a mano y un modelo de secuencias) y medir qué tanto se acercan a dos modelos de lenguaje grandes.</p>
+  <p style="font-size:24px; max-width:960px" class="muted">Extraer un currículum completo en PDF con técnicas tradicionales de PLN (reglas escritas a mano y un modelo de secuencias aprendido) y medir qué tanto se acercan a dos modelos de lenguaje grandes.</p>
   <div class="routes">
     <span><i class="dot c-reglas"></i>Reglas: geometría, léxicos, gramáticas</span>
-    <span><i class="dot c-crf"></i>Reglas aprendidas: CRF</span>
+    <span><i class="dot c-crf"></i>Machine learning clásico: CRF</span>
     <span><i class="dot c-local"></i>Referencia: LLM local (Qwen3.5-9B)</span>
     <span><i class="dot c-api"></i>Referencia: LLM por API (Claude Haiku 5.5)</span>
   </div>
   <div class="foot"><span>Diciembre de 2026</span><span>github.com/Mario-ACL/ExtraccionCVs</span></div>
 </section>
 
-<section class="slide" data-title="La pregunta" data-sec="Inicio">
+<!-- 2 -->
+<section class="slide" data-title="La pregunta" data-sec="Planteamiento">
   <div class="kicker">Planteamiento</div>
   <h2>Un LLM lo resuelve. ¿Pero es necesario?</h2>
   <div class="g-6-4 fill-space">
@@ -212,22 +205,23 @@ pre.cv .h { color: var(--reglas3); font-weight: 700; }
     <span class="k">"categoria"</span>: <span class="s">"lenguaje_programacion"</span> }, …],
   <span class="k">"certificaciones"</span>: […], <span class="k">"proyectos"</span>: […], …
 }</pre>
-      <small>El CV completo, en un esquema de 19 campos. Datos de un CV inventado (lámina 11).</small>
+      <small>El CV completo, en un esquema de 19 campos. Datos de un CV inventado (lámina 6).</small>
     </div>
   </div>
   <div class="foot"><span>Planteamiento</span><span></span></div>
 </section>
 
-<section class="slide" data-title="Qué se compara" data-sec="Inicio">
+<!-- 3 -->
+<section class="slide" data-title="Qué se compara" data-sec="Planteamiento">
   <div class="kicker">Planteamiento</div>
   <h2>Dos técnicas tradicionales contra dos LLM de referencia</h2>
   <div class="grid2">
     <div>
       <h3 style="margin-bottom:12px">El objeto de estudio: PLN tradicional</h3>
       <div class="card top-reglas" style="margin-bottom:14px"><h3><i class="dot c-reglas"></i>Reglas escritas a mano</h3>
-        <p>80 componentes con nombre: 33 para la experiencia laboral (tres versiones) y 47 para el resto del CV. Sin GPU, sin entrenamiento, 0.4 s por CV.</p></div>
-      <div class="card top-crf"><h3><i class="dot c-crf"></i>Reglas aprendidas: CRF</h3>
-        <p>Un modelo de secuencias que etiqueta cada palabra de la experiencia, entrenado con etiquetas sacadas solas del HTML de Kaggle. 55 KB, milisegundos por CV.</p></div>
+        <p>80 componentes con nombre: 33 para la experiencia laboral y 47 para el resto del CV. Sin GPU, sin entrenamiento, 0.4 s por CV.</p></div>
+      <div class="card top-crf"><h3><i class="dot c-crf"></i>Machine learning clásico: un CRF</h3>
+        <p>Aprende las reglas de la experiencia a partir de ejemplos, en lugar de escribirlas. 55 KB, milisegundos por CV, sin GPU.</p></div>
     </div>
     <div>
       <h3 style="margin-bottom:12px">La referencia a alcanzar: LLM</h3>
@@ -241,149 +235,62 @@ pre.cv .h { color: var(--reglas3); font-weight: 700; }
   <div class="foot"><span>Planteamiento</span><span></span></div>
 </section>
 
-<section class="slide" data-title="Datos y cómo se mide" data-sec="Inicio">
-  <div class="kicker">Datos</div>
-  <h2>Dos tipos de datos, dos tipos de medida</h2>
+<!-- 4 -->
+<section class="slide" data-title="Datos y cómo se mide" data-sec="Planteamiento">
+  <div class="kicker">Datos y método</div>
+  <h2>Dos tipos de datos, y una regla: medir con lo que no se vio</h2>
   <div class="grid2">
     <div class="card">
       <h3>Kaggle Resume Dataset · <span class="t-api">exactitud real</span></h3>
       <p>2,484 CVs en inglés generados desde un HTML que marca cada campo: el HTML es la respuesta correcta.</p>
       <ul>
-        <li><b>Particiones:</b> 24 vistos, 1,223 de desarrollo (para decidir cada regla) y 1,237 de prueba (solo para medir al final)</li>
-        <li><b>Banco de 60 archivos</b> en 5 formatos: original, traducido al español, escaneo, dos columnas y foto de celular</li>
+        <li><b>1,223 de desarrollo</b> para decidir cada regla; <b>1,237 de prueba</b> solo para medir al final</li>
+        <li><b>Banco de 40 PDFs</b> con referencia exacta: original (20), traducido al español (10) y en dos columnas (10)</li>
       </ul>
     </div>
     <div class="card">
       <h3>22 CVs reales · <span class="t-local">acuerdo con una clave</span></h3>
-      <p>Candidatos reales en español e inglés (18 digitales, 3 escaneos, 1 portafolio). Aquí solo hay cifras agregadas.</p>
+      <p>Candidatos reales en español e inglés. Aquí solo hay cifras agregadas.</p>
       <ul>
         <li><b>Referencia:</b> una clave hecha con Claude Opus 5.5, <b>sin revisión humana</b>: mide acuerdo, no exactitud</li>
-        <li><b>Dos mitades fijas:</b> 11 de diseño (se analizan para escribir reglas) y 11 de control (solo se miden)</li>
+        <li><b>Dos mitades fijas:</b> 11 de diseño, analizadas solo por la <i>forma</i> de sus líneas para escribir reglas, y 11 de <b>control</b>, que solo se miden</li>
       </ul>
     </div>
   </div>
-  <div class="callout" style="margin-top:20px"><b>Medidas:</b> en la experiencia, un puesto es <b>completamente correcto</b> si el cargo, las fechas y el "actual" son correctos y la descripción es al menos 90 % igual (en reales, también la empresa). En el resto del CV, F1 por campo (educación, habilidades, idiomas…) y acierto por campo (nombre, título…).</div>
-  <div class="foot"><span>Datos</span><span></span></div>
-</section>
-
-<section class="slide" data-title="El banco de formatos" data-sec="Inicio">
-  <div class="kicker">Datos</div>
-  <h2>Un mismo CV, cinco formatos</h2>
-  <div class="g-4-6 fill-space">
-    <div>
-      <p>Para medir con exactitud fuera del formato limpio, cada CV del banco se convirtió en variantes con su referencia exacta:</p>
-      <ul>
-        <li><b>Original</b> (inglés, 20)</li>
-        <li><b>Español</b>: el HTML traducido y vuelto a convertir a PDF (10)</li>
-        <li><b>Dos columnas</b>: secciones cortas en una barra lateral (10)</li>
-        <li><b>Escaneo</b> y <b>foto de celular</b>: sin capa de texto (10 y 10)</li>
-      </ul>
-      <div class="callout warn" style="margin-top:14px; font-size:16px">Las reglas leen el texto del PDF y no tienen OCR: en escaneos y fotos sacan 0. Por eso la comparación con los LLM usa los 40 PDFs con texto.</div>
-    </div>
-    <div class="thumbs">
-      <div class="thumb"><img src="img/kaggle_original.jpg" alt="Primera página de un CV de Kaggle en su formato original"><div class="cap"><b>Kaggle original.</b> Una sola plantilla para todo el conjunto: "Company Name", "City , State" y un separador mal decodificado.</div></div>
-      <div class="thumb"><img src="img/diseno_aleatorio.jpg" alt="El mismo CV con un diseño generado: barra lateral y encabezados en español"><div class="cap"><b>El mismo CV, otro diseño.</b> Generado desde el mismo HTML para entrenar el CRF (lámina 21).</div></div>
-    </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="callout"><b>Medidas:</b> en la experiencia, un puesto es <b>completamente correcto</b> si cargo, fechas y "actual" son correctos y la descripción es al menos 90 % igual (en reales, también la empresa). En el resto del CV, F1 o acierto por campo.</div>
+    <div class="callout ok">Una regla escrita mirando un CV siempre acierta en ese CV. Por eso cada resultado de las técnicas tradicionales se reporta en datos que <b>no se usaron para escribirlas ni entrenarlas</b>.</div>
   </div>
-  <div class="foot"><span>Datos</span><span></span></div>
+  <div class="foot"><span>Datos y método</span><span></span></div>
 </section>
 
-<section class="slide" data-title="Cómo se evita hacer trampa" data-sec="Inicio">
-  <div class="kicker">Método</div>
-  <h2>Escribir reglas viendo los datos invita a hacer trampa</h2>
-  <div class="grid2">
-    <div>
-      <p>Una regla escrita mirando un CV siempre acierta en ese CV. La pregunta real es si <b>generaliza</b> a CVs que nadie vio. Por eso:</p>
-      <ul>
-        <li><b>Decidir con una partición, medir con otra.</b> Cada regla se decide con Kaggle desarrollo; prueba se mide al final (cinco usos, cada uno reportado).</li>
-        <li><b>Mitades fijas de CVs reales</b> (semilla 42). La de diseño se analiza solo por la <i>forma</i> de sus líneas, sin leer su texto ("Analista de datos" → "analista de a"); la de control solo se mide.</li>
-      </ul>
-    </div>
-    <div>
-      <ul>
-        <li><b>Cada regla es un componente con nombre</b>, comentario y ejemplo, que se puede apagar. Se queda solo si gana más de lo que pierde en desarrollo.</li>
-        <li><b>Ablación:</b> apagar cada componente mide cuánto aporta.</li>
-        <li><b>Ruido medido:</b> entre corridas idénticas de un LLM, "completamente correcta" varía hasta 6 puntos.</li>
-        <li><b>Privacidad:</b> los CVs reales se nombran <code>nec_01</code>–<code>nec_22</code>; fuera de la PC solo salen cifras agregadas. Los ejemplos son de Kaggle o inventados.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="callout ok" style="margin-top:18px">Así, en cada resultado de las reglas se ven dos cifras: la de los datos que se usaron para escribirlas y la de los que no. <b>La que importa es la segunda.</b></div>
-  <div class="foot"><span>Método</span><span></span></div>
-</section>
-
-<!-- ============ LAS REGLAS ============ -->
-
-<section class="slide section-slide" data-title="Las reglas por dentro" data-sec="Reglas">
-  <div class="kicker">Parte 1</div>
-  <h1>Las reglas por dentro</h1>
-  <p>Cómo se extrae un CV completo solo con la posición del texto, léxicos, gramáticas y expresiones regulares.</p>
-  <div class="foot"><span>Reglas</span><span></span></div>
-</section>
-
-<section class="slide" data-title="Técnicas de cada paso" data-sec="Reglas">
-  <div class="kicker">Reglas</div>
-  <h2>Cinco pasos, cada uno con una técnica clásica</h2>
+<!-- 5 -->
+<section class="slide" data-title="Cómo funcionan las reglas" data-sec="Cómo funcionan">
+  <div class="kicker">Cómo funcionan · reglas</div>
+  <h2>Las reglas: cinco pasos, cada uno con una técnica clásica</h2>
   <div class="flow">
-    <div class="step"><h3>1. Leer la página</h3><p>Cada palabra del PDF con su posición, tamaño y negritas. Renglones por altura; columnas por el canal vacío entre ellas; barra lateral.</p><div class="how">Geometría del texto</div></div>
+    <div class="step"><h3>1. Leer la página</h3><p>Cada palabra del PDF con su posición, tamaño y negritas. Renglones por altura; columnas por el canal vacío entre ellas.</p><div class="how">Geometría del texto</div></div>
     <div class="arrow">→</div>
-    <div class="step"><h3>2. Secciones</h3><p>¿Este renglón es un encabezado? Léxico bilingüe con erratas ("Experiencia", "Work History"), coincidencia difusa y estilo.</p><div class="how">Léxico + similitud difusa</div></div>
+    <div class="step"><h3>2. Secciones</h3><p>¿Este renglón es un encabezado? Léxico bilingüe con erratas ("Experiencia", "Work History"), similitud difusa y estilo.</p><div class="how">Léxico + similitud</div></div>
     <div class="arrow">→</div>
     <div class="step"><h3>3. Anclas</h3><p>Cada puesto o estudio se ancla en sus fechas: una gramática que lee "Mar 2021 – Actualidad", "05/19 – 03/21", "21 de diciembre de 2015".</p><div class="how">Gramática de fechas es/en</div></div>
     <div class="arrow">→</div>
-    <div class="step"><h3>4. Campos</h3><p>Correo y teléfono por su forma; cargo por su posición y un léxico; institución por sus palabras ("Universidad", "College"); nivel de idioma por una tabla.</p><div class="how">Regex + léxicos + posición</div></div>
+    <div class="step"><h3>4. Campos</h3><p>Correo y teléfono por su forma; cargo por su posición (arriba de las fechas) y un léxico; institución por sus palabras ("Universidad").</p><div class="how">Regex + léxicos + posición</div></div>
     <div class="arrow">→</div>
-    <div class="step"><h3>5. Validar</h3><p>Se borran CURP, RFC y NSS; la misma limpieza que los LLM y el esquema de 19 campos (Pydantic).</p><div class="how">Limpieza común</div></div>
+    <div class="step"><h3>5. Validar</h3><p>Se borran CURP, RFC y NSS; la misma limpieza que los LLM y el esquema de 19 campos.</p><div class="how">Limpieza común</div></div>
   </div>
-  <div class="grid3" style="margin-top:24px">
-    <div class="card stat"><span class="big t-reglas">80</span><span class="lbl">componentes con nombre: 33 de la experiencia y 47 del resto del CV</span></div>
-    <div class="card stat"><span class="big t-reglas">660</span><span class="lbl">términos escritos a mano para la categoría de cada habilidad, en 11 categorías</span></div>
-    <div class="card stat"><span class="big t-reglas">51 s</span><span class="lbl">para los 2,484 CVs de Kaggle, en paralelo y en la CPU, una vez leídas las palabras</span></div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card stat"><span class="big t-reglas">80</span><span class="lbl">componentes con nombre (33 de experiencia, 47 del resto del CV). Cada uno se puede apagar para medir cuánto aporta.</span></div>
+    <div class="card stat"><span class="big t-reglas">16.6</span><span class="lbl">puntos aporta la regla más valiosa, "el cargo está arriba de las fechas": en un CV, la posición dice más que las palabras.</span></div>
+    <div class="card stat"><span class="big t-reglas">51 s</span><span class="lbl">para los 2,484 CVs de Kaggle, en paralelo y en la CPU, una vez leídas las palabras.</span></div>
   </div>
-  <div class="foot"><span>Reglas</span><span></span></div>
+  <div class="foot"><span>Cómo funcionan · reglas</span><span></span></div>
 </section>
 
-<section class="slide" data-title="La experiencia laboral" data-sec="Reglas">
-  <div class="kicker">Reglas · experiencia</div>
-  <h2>La experiencia: la posición dice más que las palabras</h2>
-  <div class="g-4-6 fill-space">
-    <div>
-      <ol>
-        <li>Solo dentro de la sección de experiencia</li>
-        <li>Una línea con fechas que lea la gramática <b>abre un puesto</b></li>
-        <li>El cargo está en la línea de arriba o en la misma; lo que tiene sangría o viñeta ya es descripción</li>
-        <li>¿Qué pieza es el cargo y cuál la empresa? Un puntaje: palabras del léxico de cargos, menos pistas de empresa ("S.A.", "Inc.", "Grupo")</li>
-      </ol>
-      <p class="small" style="margin-top:8px">La gráfica apaga cada componente en los 1,223 CVs de desarrollo: lo que más aporta es la posición (cargo arriba de las fechas: 16.6 puntos).</p>
-    </div>
-    <div class="figure"><img src="graficas/reglas_ablacion.png" alt="Ablación de las reglas en Kaggle desarrollo: cambio en puestos completamente correctos al apagar cada componente"></div>
-  </div>
-  <div class="foot"><span>Reglas · experiencia</span><span></span></div>
-</section>
-
-<section class="slide" data-title="El resto del CV" data-sec="Reglas">
-  <div class="kicker">Reglas · CV completo</div>
-  <h2>El resto del CV: un extractor por campo</h2>
-  <table class="tight">
-    <thead><tr><th style="width:150px">Campo</th><th>Cómo lo encuentran las reglas</th><th style="width:330px">Ejemplo</th></tr></thead>
-    <tbody>
-      <tr><td><b>Contactos</b></td><td>Expresiones regulares para correo, enlaces (el tipo sale del dominio) y teléfonos de 10 a 13 dígitos</td><td>"2019 - 2021" no es teléfono; 11 dígitos seguidos son NSS</td></tr>
-      <tr><td><b>Nombre</b></td><td>El renglón más grande del inicio, sin dígitos ni palabras de cargo; puede ir en dos renglones</td><td>"ANA SOFÍA" / "RUIZ PEÑA, MBA" → Ana Sofía · Ruiz Peña</td></tr>
-      <tr><td><b>Título y datos</b></td><td>El renglón junto al nombre con palabra de cargo; "Edad:", "Nacionalidad:" por su etiqueta</td><td>"Fecha de nacimiento: 12/03/1990" → 1990-03-12</td></tr>
-      <tr><td><b>Resumen</b></td><td>La sección de perfil, o el primer párrafo de prosa del inicio (25 palabras o más)</td><td>"OBJETIVO   Obtener un puesto…" en el mismo renglón</td></tr>
-      <tr><td><b>Educación</b></td><td>Un estudio empieza en un grado o una institución; léxicos de grados, instituciones y áreas de estudio</td><td>"Bachelor of Arts : Finance University of Maryland"</td></tr>
-      <tr><td><b>Idiomas</b></td><td>Léxico de idiomas, el texto del nivel y una tabla al Marco Común Europeo (MCER)</td><td>"Inglés: Avanzado" → B2; "Fluent in French and English"</td></tr>
-      <tr><td><b>Habilidades</b></td><td>Celdas, viñetas, comas y huecos anchos; la categoría con el léxico de 660 términos</td><td>"Bases de datos (MySQL, Oracle)" → tres habilidades</td></tr>
-      <tr><td><b>Certificaciones</b></td><td>Un elemento por viñeta; emisor después de " - " o antes con el año; los cursos de educación pasan aquí</td><td>"Platzi (2022) Curso de Power BI"</td></tr>
-    </tbody>
-  </table>
-  <p class="small" style="margin-top:10px">Primera ronda (22 componentes) escrita con Kaggle desarrollo; segunda ronda (25) con la forma de la mitad de diseño de los CVs reales.</p>
-  <div class="foot"><span>Reglas · CV completo</span><span></span></div>
-</section>
-
-<section class="slide" data-title="Cada campo se puede explicar" data-sec="Reglas">
-  <div class="kicker">Reglas · trazabilidad</div>
-  <h2>Cada campo se puede explicar con la regla que lo decidió</h2>
+<!-- 6 -->
+<section class="slide" data-title="Reglas: el CV completo, campo por campo" data-sec="Cómo funcionan">
+  <div class="kicker">Cómo funcionan · reglas · CV completo</div>
+  <h2>El CV completo: cada campo sale de una regla que se puede señalar</h2>
   <div class="g-4-6 fill-space">
     <div>
 <pre class="cv"><b>ANA SOFÍA</b>                ← 2.4 × el cuerpo
@@ -399,7 +306,6 @@ experiencia en desarrollo web y…
 <span class="h">EXPERIENCIA</span>
 Grupo Industrial del Norte, Hermosillo
 Desarrolladora web   Mar 2021 – Actualidad
-  • Desarrollo de sistemas internos…
   Tecnologías: Python, Django, PostgreSQL
 
 <span class="h">EDUCACIÓN</span>             <span class="h">CURSOS</span>
@@ -413,61 +319,118 @@ Inglés: Avanzado (B2)   Francés: Básico</pre>
     </div>
     <div>
       <table class="tight">
-        <thead><tr><th>Campo</th><th>Lo decidió</th></tr></thead>
+        <thead><tr><th>Campo y resultado</th><th>Regla que lo decidió</th></tr></thead>
         <tbody>
-          <tr><td>"EDUCACIÓN" y "CURSOS" son dos secciones</td><td><code>encabezados_en_columnas</code>: sin ella, cada renglón mezcla un estudio con un curso</td></tr>
-          <tr><td>Nombre: Ana Sofía · Ruiz Peña</td><td><code>nombre_mas_grande</code>, <code>nombre_en_dos_renglones</code>, <code>nombre_con_credenciales</code></td></tr>
-          <tr><td>LinkedIn completo</td><td><code>enlace_partido</code> une los dos renglones</td></tr>
-          <tr><td>Resumen sin encabezado</td><td><code>resumen_sin_encabezado</code></td></tr>
-          <tr><td>Django como habilidad</td><td><code>tecnologias_en_puestos</code></td></tr>
-          <tr><td>Platzi, 2022, "Curso de Power BI"</td><td><code>emisor_con_anio</code></td></tr>
-          <tr><td>Inglés B2, Francés A2</td><td><code>idiomas</code>, <code>nivel_mcer</code></td></tr>
+          <tr><td><b>Nombre:</b> Ana Sofía · Ruiz Peña</td><td>El renglón más grande del inicio, en dos renglones; quita ", MBA"</td></tr>
+          <tr><td><b>Contactos:</b> correo, teléfono, LinkedIn</td><td>Expresiones regulares; une el enlace partido en dos renglones</td></tr>
+          <tr><td><b>Resumen</b> (sin encabezado)</td><td>El primer párrafo de prosa del inicio</td></tr>
+          <tr><td><b>Educación</b> y <b>cursos</b> por separado</td><td>Dos encabezados en un renglón abren dos secciones, una por columna</td></tr>
+          <tr><td><b>Certificación:</b> Platzi · 2022 · Curso de Power BI</td><td>"Emisor (año) nombre"</td></tr>
+          <tr><td><b>Idiomas:</b> Inglés B2, Francés A2</td><td>Léxico de idiomas y tabla de niveles del MCER</td></tr>
+          <tr><td><b>Habilidades:</b> Python, Django, PostgreSQL…</td><td>Partir listas; también los renglones "Tecnologías:" de los puestos</td></tr>
         </tbody>
       </table>
-      <div class="callout ok" style="margin-top:12px; font-size:16px">En este CV deciden 23 de los 47 componentes. Sus dos errores (un bachillerato técnico partido en dos estudios y un paréntesis perdido en "Avanzado (B2") también se rastrean hasta la regla que los causa. <b>Un LLM no da esa explicación.</b></div>
+      <div class="callout ok" style="margin-top:12px; font-size:15.5px">En este CV deciden 23 de los 47 componentes. Sus dos errores (un bachillerato técnico partido en dos estudios y un paréntesis perdido en "Avanzado (B2") también se rastrean hasta la regla que los causa. <b>Un LLM no da esa explicación.</b></div>
     </div>
   </div>
-  <div class="foot"><span>Reglas · trazabilidad</span><span></span></div>
+  <div class="foot"><span>Cómo funcionan · reglas</span><span></span></div>
 </section>
 
-<!-- ============ RESULTADOS ============ -->
-
-<section class="slide section-slide" data-title="¿Qué tanto alcanzan?" data-sec="Resultados">
-  <div class="kicker">Parte 2</div>
-  <h1>¿Qué tanto alcanzan las reglas?</h1>
-  <p>Primero en la plantilla de Kaggle, donde hay respuesta exacta; después en CVs reales, cada uno con su propio diseño.</p>
-  <div class="foot"><span>Resultados</span><span></span></div>
+<!-- 7 -->
+<section class="slide" data-title="Cómo funciona el CRF" data-sec="Cómo funcionan">
+  <div class="kicker">Cómo funciona · machine learning clásico</div>
+  <h2>El CRF: en lugar de escribir las reglas, aprenderlas de ejemplos</h2>
+  <div class="grid3" style="gap:20px">
+    <div class="card top-crf">
+      <h3>1. Ejemplos gratis</h3>
+      <p>Las palabras de cada PDF de Kaggle se alinean con las de su HTML, que marca cada campo. Así cada palabra recibe su etiqueta sin anotar nada a mano (98.4 % alineadas, 1,223 CVs):</p>
+      <div class="chips">
+        <span class="chip l-P">Lab<em>PUESTO</em></span><span class="chip l-P">Technician<em>PUESTO</em></span><span class="chip l-F">Oct<em>FECHAS</em></span><span class="chip l-F">2016<em>FECHAS</em></span>
+        <span class="chip l-E">Company<em>EMPRESA</em></span><span class="chip l-L">City<em>LUGAR</em></span><span class="chip l-D">Responsible<em>DESC</em></span>
+      </div>
+    </div>
+    <div class="card top-crf">
+      <h3>2. Señales de cada palabra</h3>
+      <p>Las mismas que usan las reglas, pero sin decir cuánto pesa cada una:</p>
+      <ul>
+        <li><b>Diseño:</b> tamaño, negritas, sangría, viñeta, posición en el renglón</li>
+        <li><b>Léxicos bilingües:</b> ¿es fecha?, ¿palabra de cargo?, ¿pista de empresa?</li>
+        <li><b>Vecinos:</b> las palabras de al lado y los renglones de arriba y abajo</li>
+      </ul>
+      <p class="small" style="margin-top:6px">La palabra misma <b>no</b> es una señal: así lo aprendido en inglés sirve en español.</p>
+    </div>
+    <div class="card top-crf">
+      <h3>3. Decide la secuencia completa</h3>
+      <p>Aprende de los ejemplos cuánto pesa cada señal y también qué etiqueta suele seguir a cuál: después de PUESTO viene FECHAS o EMPRESA, no DESC.</p>
+      <p>Para cada CV elige la secuencia de etiquetas más probable en conjunto, no palabra por palabra.</p>
+      <p class="small">CRF lineal (campos aleatorios condicionales): el modelo clásico para etiquetar secuencias antes de las redes neuronales.</p>
+    </div>
+  </div>
+  <div class="callout crf" style="margin-top:18px"><b>Por qué importa para la pregunta:</b> si las reglas escritas a mano no alcanzan, la objeción natural es "¿y con machine learning clásico?". El CRF es esa prueba. Todo se decide con validación cruzada en desarrollo; prueba, el banco y los CVs reales se miden una vez, al final.</div>
+  <div class="foot"><span>Cómo funciona · CRF</span><span></span></div>
 </section>
 
-<section class="slide" data-title="Experiencia en Kaggle" data-sec="Resultados">
-  <div class="kicker">Resultados · Kaggle · exactitud real</div>
-  <h2>En una plantilla conocida, las reglas quedan a 8–12 puntos</h2>
+<!-- 8 -->
+<section class="slide" data-title="El CRF con diseños generados" data-sec="Cómo funcionan">
+  <div class="kicker">Cómo funciona · machine learning clásico</div>
+  <h2>El problema: aprende la plantilla. La solución: inventarle diseños</h2>
+  <div class="g-4-6 fill-space">
+    <div>
+      <p style="font-size:17px">Entrenado solo con Kaggle, que es <b>una sola plantilla</b>, el CRF aprende sus manías: entre sus señales más fuertes está el separador mal decodificado "ï¼" entre empresa y ciudad.</p>
+      <p style="font-size:17px">Por eso se rearmó el HTML de desarrollo en diseños nuevos, convertidos a PDF. Cada campo sigue marcado, así que los ejemplos siguen siendo exactos:</p>
+      <div class="thumbs short">
+        <div class="thumb"><img src="img/kaggle_original.jpg" alt="CV de Kaggle en su formato original"><div class="cap">Original de Kaggle</div></div>
+        <div class="thumb"><img src="img/diseno_aleatorio.jpg" alt="El mismo CV con un diseño aleatorio: barra lateral y encabezados en español"><div class="cap">El mismo CV, diseño aleatorio</div></div>
+      </div>
+    </div>
+    <div>
+      <p style="font-size:17px"><b>Validación:</b> puestos completamente correctos en dos diseños apartados que ningún modelo vio al entrenar.</p>
+      <div data-bars='{"lw":"180px","bh":"20px","series":[{"n":"Reglas v3","c":"c-reglas3"},{"n":"CRF, solo Kaggle","c":"c-crfd"},{"n":"CRF + diseño aleatorio","c":"c-crf"}],
+        "rows":[{"l":"Originales de Kaggle","v":[86.4,91.8,88.7]},{"l":"Diseños apartados<small>barra lateral derecha; fechas a la izquierda</small>","v":[55.6,41.6,55.2]}]}'></div>
+      <ul style="margin-top:14px">
+        <li style="font-size:16.5px">Con <b>seis plantillas fijas</b> el CRF solo aprende esas seis: 43.4 % en los diseños apartados.</li>
+        <li style="font-size:16.5px">Con <b>un diseño aleatorio por CV</b> (orden de los campos, renglones, alineación, estilos, barra lateral, fechas en inglés o español) generaliza: empata con las reglas en diseños nuevos, a cambio de 3 puntos en la plantilla original.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Cómo funciona · CRF</span><span></span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="Resultados: experiencia en Kaggle" data-sec="Resultados">
+  <div class="kicker">Resultados · Kaggle · exactitud real contra el HTML</div>
+  <h2>Experiencia laboral: el CRF con diseños queda cerca de los LLM</h2>
   <div class="g-6-4 fill-space">
-    <div class="figure"><img src="graficas/reglas_vs_llm_formatos.png" alt="Kaggle, PDFs con texto: puestos completamente correctos de las reglas v1, v2 y v3 contra el LLM local y la API, por formato"></div>
+    <div data-bars='{"lw":"180px","bh":"12px","axis":true,"series":[{"n":"Reglas v3","c":"c-reglas3"},{"n":"CRF, solo Kaggle","c":"c-crfd"},{"n":"CRF + diseños","c":"c-crf"},{"n":"LLM local","c":"c-local"},{"n":"LLM por API","c":"c-api"}],
+      "rows":[{"l":"Kaggle prueba<small>1,237 CVs no vistos</small>","v":[85.5,91.8,88.2,null,null]},
+              {"l":"Banco: original<small>20 PDFs</small>","v":[89.7,94.8,96.9,95.9,97.9]},
+              {"l":"Banco: en español<small>10 PDFs traducidos</small>","v":[79.5,81.8,79.5,90.9,97.7]},
+              {"l":"Banco: dos columnas<small>10 PDFs, diseño no generado</small>","v":[83.7,6.1,93.9,91.8,95.9]}]}'></div>
     <div>
       <ul>
-        <li><b class="t-reglas">Reglas v3:</b> 85.8 % de los puestos completamente correctos, contra 93.7 % del LLM local y 97.4 % de la API.</li>
-        <li><b>Se sostienen</b> en los 1,237 CVs de prueba, que nadie vio al escribirlas: <b>85.5 %</b>.</li>
-        <li>En español bajan a 80 % (90 % en los mismos CVs en inglés), aunque la plantilla se vio solo en inglés: los léxicos y la gramática de fechas son bilingües.</li>
-        <li>Con cargo estricto (sin palabras de más), prueba baja a 80.5 %.</li>
+        <li><b class="t-crf">El CRF supera a las reglas</b> en la plantilla de Kaggle: 91.8 % contra 85.5 % en prueba.</li>
+        <li><b>Solo con Kaggle se cae en dos columnas</b> (6.1 %). Con diseños generados llega a <b>93.9 %</b>, arriba del LLM local.</li>
+        <li><b>En español</b> las técnicas tradicionales bajan unos 10 puntos (sus léxicos son bilingües, pero incompletos); los LLM casi no.</li>
+        <li>Puestos completamente correctos. Con 10 PDFs, un puesto vale unos 2 puntos.</li>
       </ul>
-      <div class="callout" style="margin-top:12px; font-size:16px">Escaneos y fotos fuera: sin OCR, las reglas no leen imágenes.</div>
+      <div class="callout warn" style="margin-top:10px; font-size:15.5px">Escaneos y fotos de celular quedan fuera: las técnicas tradicionales leen el texto del PDF y no tienen OCR (0 %); la API saca 96–100 %.</div>
     </div>
   </div>
   <div class="foot"><span>Resultados · Kaggle</span><span></span></div>
 </section>
 
-<section class="slide" data-title="CV completo en Kaggle" data-sec="Resultados">
-  <div class="kicker">Resultados · Kaggle · exactitud real</div>
-  <h2>El CV completo en Kaggle: casi todo, sin perder información</h2>
+<!-- 10 -->
+<section class="slide" data-title="Resultados: CV completo en Kaggle" data-sec="Resultados">
+  <div class="kicker">Resultados · Kaggle · exactitud real contra el HTML</div>
+  <h2>El CV completo en Kaggle: las reglas extraen casi todo</h2>
   <div class="grid2">
     <div>
-      <div data-bars='{"lw":"150px","series":[{"n":"Reglas, 1,237 CVs de prueba contra el HTML","c":"c-reglas"}],
+      <div data-bars='{"lw":"150px","bh":"18px","axis":true,"series":[{"n":"Reglas, 1,237 CVs de prueba","c":"c-reglas3"}],
         "rows":[{"l":"Resumen","v":[97.8]},{"l":"Título profesional","v":[96.4]},{"l":"Habilidades","v":[90.0]},{"l":"Educación","v":[85.6]},{"l":"Idiomas","v":[84.5]},{"l":"Certificaciones","v":[60.4]}]}'></div>
-      <p class="small" style="margin-top:8px">F1, salvo resumen (similitud) y título (acierto). Prueba queda a menos de un punto de desarrollo en casi todo: no se sobreajustaron.</p>
+      <p class="small" style="margin-top:8px">F1, salvo resumen (similitud) y título (acierto). Prueba queda a menos de un punto de desarrollo: las reglas no se sobreajustaron.</p>
     </div>
     <div>
-      <h3>Banco de 40 PDFs, contra el HTML</h3>
+      <h3>Banco de 40 PDFs, contra los LLM</h3>
       <table class="tight">
         <thead><tr><th>Campo</th><th class="n t-reglas">Reglas</th><th class="n t-local">Local</th><th class="n t-api">API</th></tr></thead>
         <tbody>
@@ -480,165 +443,39 @@ Inglés: Avanzado (B2)   Francés: Básico</pre>
           <tr><td>Resumen (similitud)</td><td class="n">85.1 %</td><td class="n">92.1 %</td><td class="n best">92.5 %</td></tr>
         </tbody>
       </table>
-      <div class="callout warn" style="margin-top:10px; font-size:15px">Esta tabla favorece a las reglas: copian las secciones del HTML tal cual, y los LLM siguen otra convención (separan listas, agregan idiomas mencionados fuera de su sección). Lo que sí muestra: las reglas <b>no pierden información</b>.</div>
+      <div class="callout warn" style="margin-top:10px; font-size:15px">Esta tabla favorece a las reglas: copian las secciones del HTML tal cual, y los LLM siguen otra convención (separan listas, agregan idiomas mencionados fuera de su sección). Lo que sí muestra: en la plantilla, las reglas <b>no pierden información</b>.</div>
     </div>
   </div>
   <div class="foot"><span>Resultados · Kaggle</span><span></span></div>
 </section>
 
-<section class="slide" data-title="CV completo en CVs reales" data-sec="Resultados">
-  <div class="kicker">Resultados · CVs reales · acuerdo con la clave</div>
-  <h2 style="font-size:30px">CVs reales: lo que tiene forma fija generaliza; lo que depende del diseño, no</h2>
-  <div class="g-7-3 fill-space">
-    <div class="figure"><img src="graficas/reglas_cv_completo.png" alt="CV completo en CVs reales con texto: reglas contra LLM por campo, en la mitad de diseño y en la de control"></div>
+<!-- 11 -->
+<section class="slide" data-title="Resultados: CVs reales" data-sec="Resultados">
+  <div class="kicker">Resultados · 11 CVs reales no vistos · acuerdo con la clave</div>
+  <h2>En CVs reales: forma fija, sí; lo que depende del diseño, no</h2>
+  <div class="g-6-4 fill-space">
+    <div data-bars='{"lw":"205px","bh":"11px","axis":true,"series":[{"n":"Reglas","c":"c-reglas3"},{"n":"CRF + diseños","c":"c-crf"},{"n":"LLM local","c":"c-local"},{"n":"LLM por API","c":"c-api"}],
+      "rows":[{"l":"<span class=\"status st-ok\">Alcanzan</span><br>Idiomas","v":[100,"x",100,100]},
+              {"l":"<span class=\"status st-ok\">Alcanzan</span><br>Contactos","v":[97.8,"x",100,100]},
+              {"l":"<span class=\"status st-mid\">Cerca</span><br>Datos personales","v":[85.0,"x",96.2,97.5]},
+              {"l":"<span class=\"status st-mid\">Cerca</span><br>Habilidades","v":[77.7,"x",92.1,94.3]},
+              {"l":"<span class=\"status st-mid\">Cerca</span><br>Resumen","v":[77.7,"x",100,100]},
+              {"l":"<span class=\"status st-no\">No alcanzan</span><br>Educación","v":[58.8,"x",91.7,100]},
+              {"l":"<span class=\"status st-no\">No alcanzan</span><br>Certificaciones","v":[35.3,"x",66.7,75.0]},
+              {"l":"<span class=\"status st-no\">No alcanzan</span><br><b>Experiencia</b> (completa)","v":[18.8,4.0,85.0,91.9]}]}'></div>
     <div>
-      <p style="font-size:17px"><b>Mitad de diseño</b> (vista al escribir las reglas): cerca de los LLM en casi todo.</p>
-      <p style="font-size:17px"><b>Mitad de control</b> (no vista): solo en idiomas, contactos y datos personales.</p>
-      <p style="font-size:17px">La distancia crece hacia abajo: educación, certificaciones y, sobre todo, la experiencia.</p>
-      <p class="small">8 CVs con texto en control: diferencias de menos de ~10 puntos no son concluyentes.</p>
+      <p style="font-size:17px"><b>Alcanzan</b> lo que tiene forma fija: correos, teléfonos, idiomas con su nivel, identificadores oficiales, la fecha de inicio de cada puesto (93.8 %).</p>
+      <p style="font-size:17px"><b>No alcanzan</b> lo que cada CV acomoda a su manera: cargo y empresa, grado e institución, certificaciones.</p>
+      <p style="font-size:17px">El <b class="t-crf">CRF</b> solo se midió en la experiencia: aun con diseños generados, encuentra menos de la mitad de los puestos y deja completamente correcto el 4 %.</p>
+      <div class="callout warn" style="margin-top:8px; font-size:15.5px"><b>Sobreajuste:</b> en los 11 CVs <i>vistos</i> al escribir las reglas, la experiencia llega a 43 %; en estos 11 no vistos, a 19 %.</div>
+      <p class="small" style="margin-top:8px">Campos del CV: los 8 CVs de control con texto (las reglas no leen los 3 escaneos). F1 por campo; datos personales: los 10 campos; resumen: similitud.</p>
     </div>
   </div>
   <div class="foot"><span>Resultados · CVs reales</span><span></span></div>
 </section>
 
-<section class="slide" data-title="La experiencia en CVs reales" data-sec="Resultados">
-  <div class="kicker">Resultados · CVs reales · acuerdo con la clave</div>
-  <h2>La experiencia: las reglas mejoran en lo que vieron</h2>
-  <div class="g-6-4 fill-space">
-    <div class="figure"><img src="graficas/reglas_reales_mitades.png" alt="CVs reales, mitades de diseño y de control: puestos encontrados y completamente correctos de las reglas v2 y v3 contra los LLM"></div>
-    <div>
-      <ul>
-        <li>La <b>versión 3</b> agregó 16 reglas escritas con la forma de los 11 CVs de diseño.</li>
-        <li>En ellos, los puestos completamente correctos pasan de 2 % a <b>43 %</b>.</li>
-        <li>En los 11 de control, de 6 % a <b>19 %</b>: el triple, pero contra 85–92 % de los LLM.</li>
-        <li>Las reglas solo <b>encuentran</b> la mitad de los puestos de control: cada CV acomoda el cargo, la empresa y las fechas a su manera.</li>
-      </ul>
-      <div class="callout warn" style="margin-top:12px; font-size:16px">Escribir más reglas sube la cifra de los CVs vistos mucho más que la de los no vistos: es sobreajuste a los diseños.</div>
-    </div>
-  </div>
-  <div class="foot"><span>Resultados · CVs reales</span><span></span></div>
-</section>
-
-<section class="slide" data-title="Veredicto por campo" data-sec="Resultados">
-  <div class="kicker">Resultados · resumen</div>
-  <h2>Campo por campo, ¿alcanzan las reglas a los LLM?</h2>
-  <table class="tight">
-    <thead><tr><th style="width:120px"></th><th>Campo (CVs reales no vistos)</th><th class="n t-reglas">Reglas</th><th class="n">LLM</th><th>Por qué</th></tr></thead>
-    <tbody>
-      <tr><td><span class="status st-ok">Alcanzan</span></td><td>Idiomas y su nivel MCER</td><td class="n">100 %</td><td class="n">88–100 %</td><td>Pocos idiomas, léxico cerrado, tabla de niveles</td></tr>
-      <tr><td><span class="status st-ok">Alcanzan</span></td><td>Contactos</td><td class="n">97.8 %</td><td class="n">100 %</td><td>Correo, teléfono y enlaces tienen forma fija</td></tr>
-      <tr><td><span class="status st-ok">Alcanzan</span></td><td>Identificadores oficiales y nivel educativo</td><td class="n">100 %</td><td class="n">88–100 %</td><td>Palabras clave ("CURP", "Licenciatura")</td></tr>
-      <tr><td><span class="status st-ok">Alcanzan</span></td><td>Fecha de inicio de cada puesto</td><td class="n">93.8 %</td><td class="n">100 %</td><td>La gramática de fechas es bilingüe</td></tr>
-      <tr class="sep"><td><span class="status st-mid">Cerca</span></td><td>Nombre · datos personales (10 campos)</td><td class="n">87.5 · 85.0 %</td><td class="n">96–100 %</td><td>El nombre es el renglón más grande… casi siempre</td></tr>
-      <tr><td><span class="status st-mid">Cerca</span></td><td>Habilidades · resumen</td><td class="n">77.7 · 77.7 %</td><td class="n">92–100 %</td><td>Listas sí; habilidades escritas como oraciones, no</td></tr>
-      <tr class="sep"><td><span class="status st-no">No alcanzan</span></td><td>Educación</td><td class="n">58.8 %</td><td class="n">92–100 %</td><td>Grado e institución en celdas o renglones distintos</td></tr>
-      <tr><td><span class="status st-no">No alcanzan</span></td><td>Certificaciones · ubicación · título</td><td class="n">35–63 %</td><td class="n">67–88 %</td><td>Cada diseño los escribe distinto</td></tr>
-      <tr><td><span class="status st-no">No alcanzan</span></td><td>Experiencia completamente correcta</td><td class="n worst">18.8 %</td><td class="n">85–92 %</td><td>Cargo, empresa y fechas cambian de lugar en cada CV</td></tr>
-      <tr class="sep"><td><span class="status st-na">Sin texto</span></td><td>Escaneos y fotos</td><td class="n">0 %</td><td class="n">API ≥ 95.9 %</td><td>Falta OCR, que también es técnica tradicional</td></tr>
-    </tbody>
-  </table>
-  <p class="small" style="margin-top:8px">Mitad de control: 8 CVs con texto (11 en la experiencia). LLM: rango entre el local y la API. Escaneos y fotos: banco de Kaggle.</p>
-  <div class="foot"><span>Resultados · resumen</span><span></span></div>
-</section>
-
-<!-- ============ CRF ============ -->
-
-<section class="slide section-slide" data-title="¿Y si las reglas se aprenden?" data-sec="CRF">
-  <div class="kicker">Parte 3</div>
-  <h1>¿Y si las reglas se aprenden?</h1>
-  <p>Escribir reglas a mano no generaliza a diseños nuevos. ¿Lo hace un modelo de secuencias clásico, entrenado con datos?</p>
-  <div class="foot"><span>CRF</span><span></span></div>
-</section>
-
-<section class="slide" data-title="El CRF" data-sec="CRF">
-  <div class="kicker">Reglas aprendidas</div>
-  <h2>Un CRF que etiqueta cada palabra de la experiencia</h2>
-  <div class="grid2">
-    <div>
-      <p><b>1. Etiquetas gratis.</b> Las palabras del PDF se alinean con las del HTML de Kaggle y cada una toma la etiqueta de su campo, sin anotar nada a mano (98.4 % alineadas):</p>
-      <div class="chips">
-        <span class="chip l-P">Engineering<em>PUESTO·INI</em></span><span class="chip l-P">Lab<em>PUESTO</em></span><span class="chip l-P">Technician<em>PUESTO</em></span>
-        <span class="chip l-F">Oct<em>FECHAS</em></span><span class="chip l-F">2016<em>FECHAS</em></span><span class="chip l-F">to<em>FECHAS</em></span><span class="chip l-F">Current<em>FECHAS</em></span>
-      </div>
-      <div class="chips">
-        <span class="chip l-E">Company<em>EMPRESA</em></span><span class="chip l-E">Name<em>EMPRESA</em></span><span class="chip l-O">ï¼<em>O</em></span>
-        <span class="chip l-L">City<em>LUGAR</em></span><span class="chip l-L">,<em>LUGAR</em></span><span class="chip l-L">State<em>LUGAR</em></span>
-      </div>
-      <div class="chips">
-        <span class="chip l-D">Responsible<em>DESC</em></span><span class="chip l-D">for<em>DESC</em></span><span class="chip l-D">testing<em>DESC</em></span><span class="chip l-D">…<em>DESC</em></span>
-      </div>
-      <p><b>2. Un CRF lineal</b> (campos aleatorios condicionales), el modelo clásico para etiquetar secuencias antes de las redes neuronales: cada etiqueta depende de los rasgos de la palabra y de la etiqueta anterior.</p>
-    </div>
-    <div>
-      <p><b>3. Rasgos que no dependen del idioma.</b> Solo hay etiquetas en inglés y el modelo debe leer español, así que <b>la palabra misma no es un rasgo</b>:</p>
-      <ul>
-        <li><b>Diseño:</b> tamaño, negritas, sangría, viñeta, espacio arriba, posición en la línea, huecos</li>
-        <li><b>Léxicos bilingües:</b> los mismos de las reglas (fechas, cargos, encabezados, pistas de empresa)</li>
-        <li><b>Vecindad:</b> dos palabras de cada lado y las líneas de arriba y abajo</li>
-      </ul>
-      <div class="callout crf" style="margin-top:12px">Todo se decide con validación cruzada de 5 particiones en Kaggle desarrollo; prueba, el banco y los CVs reales se miden una vez, al final.</div>
-    </div>
-  </div>
-  <div class="foot"><span>CRF</span><span></span></div>
-</section>
-
-<section class="slide" data-title="CRF: gana en Kaggle, se cae fuera" data-sec="CRF">
-  <div class="kicker">Reglas aprendidas · primera parte</div>
-  <h2>El CRF gana en Kaggle… y se cae fuera de Kaggle</h2>
-  <div class="g-6-4 fill-space">
-    <div data-bars='{"lw":"230px","bh":"18px","series":[{"n":"Reglas v3 (a mano)","c":"c-reglas3"},{"n":"CRF (aprendido)","c":"c-crf"}],
-      "rows":[{"l":"Kaggle prueba<small>1,237 CVs</small>","v":[85.5,91.8]},{"l":"Banco: traducidos al español<small>sin haber visto español</small>","v":[79.5,81.8]},{"l":"Banco: dos columnas","v":[83.7,6.1]},{"l":"CVs reales, mitad de control<small>acuerdo con la clave</small>","v":[18.8,0.0]}]}'></div>
-    <div>
-      <p>En la plantilla que vio supera a las reglas por 6 puntos (con cargo estricto, 88.9 % contra 80.5 %) y lee español sin haberlo visto.</p>
-      <p>Pero entre sus rasgos con más peso están <b>artefactos de la plantilla</b>: el separador mal decodificado "ï¼" entre la empresa y la ciudad, y la coma suelta de "City , State". En un CV real no aparecen.</p>
-      <div class="callout warn">La misma lección que las reglas, por otro camino: las escritas a mano se sobreajustan a los CVs que se vieron; las aprendidas, a la única plantilla con que se entrenaron.</div>
-    </div>
-  </div>
-  <div class="foot"><span>CRF</span><span></span></div>
-</section>
-
-<section class="slide" data-title="CRF: diseños generados" data-sec="CRF">
-  <div class="kicker">Reglas aprendidas · segunda parte</div>
-  <h2>Entrenar con diseños generados desde el mismo HTML</h2>
-  <div class="g-4-6 fill-space">
-    <div class="thumbs" style="flex-direction:column; gap:10px">
-      <div class="thumbs">
-        <div class="thumb"><img src="img/diseno_lateral_der.jpg" alt="CV de Kaggle rearmado con barra lateral derecha"><div class="cap">Plantilla fija: barra lateral derecha</div></div>
-        <div class="thumb"><img src="img/diseno_fechas_izquierda.jpg" alt="CV de Kaggle rearmado con las fechas en una columna a la izquierda"><div class="cap">Plantilla fija: fechas a la izquierda</div></div>
-      </div>
-      <p class="small">El HTML de Kaggle desarrollo se rearma y se convierte a PDF: cada campo sigue en su etiqueta, así que la referencia sigue siendo exacta. También se sortean letra, fechas en inglés o español, empresas y ciudades.</p>
-    </div>
-    <div>
-      <p><b>Validación en desarrollo</b>, en dos plantillas apartadas que ningún modelo vio:</p>
-      <div data-bars='{"lw":"205px","series":[{"n":"Reglas v3","c":"c-reglas3"},{"n":"CRF solo originales","c":"c-gris"},{"n":"CRF + 6 plantillas fijas","c":"c-crfd"},{"n":"CRF + diseño aleatorio","c":"c-crf"}],
-        "rows":[{"l":"Originales de Kaggle","v":[86.4,91.8,88.7,88.7]},{"l":"Plantillas apartadas","v":[55.6,41.6,43.4,55.2]}]}'></div>
-      <div class="callout crf" style="margin-top:12px"><b>Plantillas fijas:</b> el modelo aprende esas plantillas y no otras. <b>Un diseño aleatorio por documento</b> (orden de los campos, renglones, alineación, estilos, barra lateral) sí generaliza: empata con las reglas en diseños nuevos.</div>
-    </div>
-  </div>
-  <div class="foot"><span>CRF</span><span></span></div>
-</section>
-
-<section class="slide" data-title="CRF con diseño aleatorio: resultados" data-sec="CRF">
-  <div class="kicker">Reglas aprendidas · segunda parte</div>
-  <h2>Dos columnas: de 6.1 % a 93.9 %. CVs reales: todavía no</h2>
-  <div class="g-6-4 fill-space">
-    <div data-bars='{"lw":"215px","bh":"16px","series":[{"n":"Reglas v3","c":"c-reglas3"},{"n":"CRF solo originales","c":"c-gris"},{"n":"CRF + diseño aleatorio","c":"c-crf"},{"n":"LLM local","c":"c-local"}],
-      "rows":[{"l":"Kaggle prueba","v":[85.5,91.8,88.2,null]},{"l":"Banco: dos columnas<small>una plantilla que no se generó</small>","v":[83.7,6.1,93.9,91.8]},{"l":"Banco: español","v":[79.5,81.8,79.5,90.9]},{"l":"CVs reales, mitad de control","v":[18.8,0.0,4.0,85.0]}]}'></div>
-    <div>
-      <ul>
-        <li><b>Dos columnas:</b> una técnica tradicional <b>supera al LLM local</b>. El cargo pasa de 66 % a 97.5 % y la descripción de 14.5 % a 95.5 % de similitud.</li>
-        <li><b>Costo:</b> unos 3.5 puntos en la plantilla de Kaggle; sigue arriba de las reglas.</li>
-        <li><b>CVs reales:</b> acierta más cargos (24 % → 48 %) y empresas (0 % → 24 %), pero encuentra menos de la mitad de los puestos.</li>
-      </ul>
-      <div class="callout warn" style="margin-top:10px">Los diseños generados varían el diseño, no el texto: siguen siendo CVs de Kaggle en inglés. Los reales traen descripciones sin viñetas, tablas, puestos sin fechas.</div>
-    </div>
-  </div>
-  <div class="foot"><span>CRF</span><span></span></div>
-</section>
-
-<!-- ============ COSTO ============ -->
-
-<section class="slide" data-title="Lo que cuesta cada ruta" data-sec="Costo">
+<!-- 12 -->
+<section class="slide" data-title="Lo que cuesta cada ruta" data-sec="Resultados">
   <div class="kicker">Costo</div>
   <h2>Lo que cuesta la diferencia</h2>
   <table>
@@ -649,8 +486,8 @@ Inglés: Avanzado (B2)   Francés: Básico</pre>
       <tr><td>4,236 CVs</td><td class="n best">≈ 30 min, $0</td><td class="n best">$0</td><td class="n">75–100 h de GPU, $0</td><td class="n">≈ $13 por lote</td></tr>
       <tr><td>¿Los datos salen de la PC?</td><td class="n best">No</td><td class="n best">No</td><td class="n best">No</td><td class="n worst">Sí</td></tr>
       <tr><td>¿Misma salida en cada corrida?</td><td class="n best">Sí</td><td class="n best">Sí</td><td class="n">—</td><td class="n worst">No: varía hasta 6 puntos</td></tr>
-      <tr><td>¿Se puede explicar cada campo?</td><td class="n best">Sí: la regla</td><td class="n">Pesos por rasgo</td><td class="n worst">No</td><td class="n worst">No</td></tr>
-      <tr><td>¿Se corrige un error?</td><td class="n">Una regla nueva, medida</td><td class="n">Más datos o rasgos</td><td class="n">Prompt</td><td class="n">Prompt</td></tr>
+      <tr><td>¿Se puede explicar cada campo?</td><td class="n best">Sí: la regla</td><td class="n">Pesos por señal</td><td class="n worst">No</td><td class="n worst">No</td></tr>
+      <tr><td>¿Cómo se corrige un error?</td><td class="n">Una regla nueva, medida</td><td class="n">Más ejemplos o señales</td><td class="n">Prompt</td><td class="n">Prompt</td></tr>
       <tr class="sep"><td><b>Experiencia en CVs reales no vistos</b></td><td class="n worst">18.8 %</td><td class="n worst">4.0 %</td><td class="n">85.0 %</td><td class="n best">91.9 %</td></tr>
     </tbody>
   </table>
@@ -658,177 +495,113 @@ Inglés: Avanzado (B2)   Francés: Básico</pre>
   <div class="foot"><span>Costo</span><span></span></div>
 </section>
 
-<!-- ============ RESPUESTA ============ -->
-
-<section class="slide section-slide" data-title="¿Hace falta un LLM? La respuesta" data-sec="Respuesta">
+<!-- 13 -->
+<section class="slide" data-title="Respuesta: ¿hace falta un LLM?" data-sec="Respuesta">
   <div class="kicker">Respuesta</div>
-  <p class="answer" style="color:#fff">Depende del CV y del campo. Para una plantilla conocida y para todo lo que tiene forma fija, las técnicas tradicionales bastan. Para la experiencia y la educación de CVs con diseño libre, hoy todavía hace falta un LLM.</p>
-  <div class="foot"><span>Respuesta</span><span></span></div>
-</section>
-
-<section class="slide" data-title="Respuesta por escenario" data-sec="Respuesta">
-  <div class="kicker">Respuesta</div>
-  <h2>¿Hace falta un LLM? Por escenario</h2>
-  <table style="font-size:17.5px">
-    <thead><tr><th style="width:330px">Escenario</th><th style="width:140px">¿LLM?</th><th>Evidencia</th></tr></thead>
+  <h2>¿Hace falta un LLM? Depende del CV y del campo</h2>
+  <table style="font-size:17px">
+    <thead><tr><th style="width:320px">Escenario</th><th style="width:150px">¿LLM?</th><th>Evidencia</th></tr></thead>
     <tbody>
-      <tr><td><b>Una sola plantilla conocida</b><br><span class="small">un portal, un formulario, el formato de una bolsa de trabajo</span></td><td><span class="status st-ok">No hace falta</span></td><td>Reglas 85.5 % y CRF 91.8 % en 1,237 CVs no vistos (la API: 97.4 % en el banco); instantáneas y gratis. El resto del CV, entre 84 % y 98 % salvo certificaciones.</td></tr>
-      <tr><td><b>Campos de forma fija, en cualquier CV</b><br><span class="small">contactos, idiomas, identificadores, fechas</span></td><td><span class="status st-ok">No hace falta</span></td><td>En CVs reales no vistos: contactos 97.8 %, idiomas 100 %, inicio de cada puesto 93.8 %, nivel educativo 100 %.</td></tr>
+      <tr><td><b>Una sola plantilla conocida</b><br><span class="small">un portal, un formulario, el formato de una bolsa de trabajo</span></td><td><span class="status st-ok">No hace falta</span></td><td>Reglas 85.5 % y CRF 91.8 % en 1,237 CVs no vistos (la API: 97.4 % en el banco). El resto del CV, entre 84 % y 98 % salvo certificaciones.</td></tr>
+      <tr><td><b>Campos de forma fija, en cualquier CV</b><br><span class="small">contactos, idiomas, identificadores, fechas</span></td><td><span class="status st-ok">No hace falta</span></td><td>En CVs reales no vistos: contactos 97.8 %, idiomas 100 %, inicio de cada puesto 93.8 %.</td></tr>
       <tr><td><b>Unos pocos diseños conocidos</b><br><span class="small">se pueden generar ejemplos de cada uno</span></td><td><span class="status st-mid">Probablemente no</span></td><td>El CRF con diseños generados: 93.9 % en dos columnas, arriba del LLM local (91.8 %).</td></tr>
-      <tr><td><b>CVs reales de diseño libre</b><br><span class="small">experiencia, educación, certificaciones</span></td><td><span class="status st-no">Sí, hoy</span></td><td>Experiencia: 18.8 % de las reglas contra 85–92 % de los LLM; educación 58.8 % contra 92–100 %.</td></tr>
-      <tr><td><b>Escaneos y fotos</b></td><td><span class="status st-na">Falta probar</span></td><td>Las reglas necesitan OCR (Tesseract, RapidOCR), también tradicional. No se midió.</td></tr>
+      <tr><td><b>CVs reales de diseño libre</b><br><span class="small">experiencia, educación, certificaciones</span></td><td><span class="status st-no">Sí, hoy</span></td><td>Experiencia: 18.8 % de las reglas y 4 % del CRF, contra 85–92 % de los LLM. Educación: 58.8 % contra 92–100 %.</td></tr>
+      <tr><td><b>Escaneos y fotos</b></td><td><span class="status st-na">Falta probar</span></td><td>Las técnicas tradicionales necesitan OCR (Tesseract, RapidOCR), también tradicional. No se midió.</td></tr>
     </tbody>
   </table>
   <div class="foot"><span>Respuesta</span><span></span></div>
 </section>
 
-<section class="slide" data-title="Por qué no alcanzan" data-sec="Respuesta">
+<!-- 14 -->
+<section class="slide" data-title="Por qué no alcanzan y qué proponer" data-sec="Respuesta">
   <div class="kicker">Respuesta</div>
-  <h2>Por qué las técnicas tradicionales no alcanzan en CVs reales</h2>
-  <div class="grid3">
-    <div class="card"><h3>El idioma pesa poco</h3><p>Los léxicos y la gramática de fechas son bilingües: en español las reglas pierden unos 10 puntos (80 % contra 90 % en los mismos CVs en inglés) y el CRF lee español sin haberlo visto. En CVs reales la caída es de 85 % a 19 %.</p></div>
-    <div class="card"><h3>Es la variedad de diseños</h3><p>Cada CV real acomoda el cargo, la empresa, las fechas y los estudios a su manera. Una regla escrita para un diseño no sirve para otro: 43 % en los CVs vistos contra 19 % en los no vistos.</p></div>
-    <div class="card"><h3>Y el texto libre</h3><p>Habilidades escritas como oraciones, puestos sin fechas, cursos dentro de educación, tablas: casos que piden entender el texto, no solo su forma.</p></div>
+  <h2>Por qué no alcanzan, y qué hacer con eso</h2>
+  <div class="grid3" style="gap:18px">
+    <div class="card"><h3>El idioma pesa poco</h3><p>Con léxicos bilingües, en español se pierden unos 10 puntos; en CVs reales la caída es de 85 % a 19 %.</p></div>
+    <div class="card"><h3>Pesa la variedad de diseños</h3><p>Una regla escrita para un diseño no sirve para otro. El CRF lo resolvió en parte con diseños generados (dos columnas: de 6 % a 94 %).</p></div>
+    <div class="card"><h3>Y la variedad de texto</h3><p>Descripciones sin viñetas, tablas, puestos sin fechas, cursos dentro de educación. Para aprenderlo, al CRF le faltan ejemplos de CVs reales etiquetados.</p></div>
   </div>
-  <div class="callout ok" style="margin-top:22px">Los diseños generados resolvieron la variedad de <b>diseño</b> en el CRF (dos columnas, de 6 % a 94 %). Lo que falta es variedad de <b>contenido</b>: datos etiquetados de CVs reales, o generar también el texto. Un LLM llega entrenado con texto de todo tipo; una técnica tradicional solo sabe lo que se le escribió o se le mostró.</div>
-  <div class="foot"><span>Respuesta</span><span></span></div>
-</section>
-
-<section class="slide" data-title="Propuesta: una cascada" data-sec="Respuesta">
-  <div class="kicker">Respuesta</div>
-  <h2>Propuesta: técnicas tradicionales primero, LLM solo donde hace falta</h2>
-  <div class="flow" style="margin-bottom:22px">
+  <h3 style="margin:22px 0 10px">Propuesta: técnicas tradicionales primero, LLM solo donde hace falta</h3>
+  <div class="flow">
     <div class="step"><h3>PDF</h3><p>¿Tiene capa de texto? Si no, OCR local.</p></div>
     <div class="arrow">→</div>
-    <div class="step" style="flex:1.4; border-color:var(--reglas)"><h3 class="t-reglas">Reglas (0.4 s, $0)</h3><p>Secciones, contactos, datos personales, idiomas, fechas, nivel educativo. Validaciones: ¿hay sección de experiencia? ¿cada puesto tiene cargo y fechas?</p></div>
+    <div class="step" style="flex:1.5; border-color:var(--reglas)"><h3 class="t-reglas">Reglas (0.4 s, $0)</h3><p>Secciones, contactos, datos personales, idiomas, fechas. Validaciones: ¿cada puesto tiene cargo y fechas? ¿se reconoció la experiencia?</p></div>
     <div class="arrow">→</div>
-    <div class="step" style="flex:1.2; border-color:var(--crf)"><h3 class="t-crf">CRF (ms)</h3><p>Experiencia en diseños parecidos a los que vio.</p></div>
+    <div class="step" style="flex:1.1; border-color:var(--crf)"><h3 class="t-crf">CRF</h3><p>Solo en plantillas o diseños conocidos.</p></div>
     <div class="arrow">→</div>
-    <div class="step" style="flex:1.3; border-color:var(--local)"><h3 class="t-local">LLM, solo si falla una validación</h3><p>Experiencia, educación y certificaciones de los CVs con diseño difícil. Local si los datos no pueden salir.</p></div>
+    <div class="step" style="flex:1.4; border-color:var(--local)"><h3 class="t-local">LLM, si falla una validación</h3><p>Experiencia, educación y certificaciones de los CVs difíciles; local si los datos no pueden salir.</p></div>
   </div>
-  <div class="grid2">
-    <div class="callout ok"><b>Lo que ganaría:</b> la mayoría de los campos sin costo, sin enviar datos y con explicación; el LLM solo para la parte del CV que de verdad lo necesita.</div>
-    <div class="callout warn"><b>Lo que falta medir:</b> qué tan bien detectan las validaciones los CVs donde las reglas fallan, y cuántos CVs terminarían en el LLM. La cascada no se ha probado.</div>
-  </div>
+  <p class="small" style="margin-top:10px">La cascada no se ha medido: falta saber qué tan bien detectan las validaciones los CVs donde fallan las reglas, y cuántos terminarían en el LLM.</p>
   <div class="foot"><span>Respuesta</span><span></span></div>
 </section>
 
-<!-- ============ CIERRE ============ -->
-
-<section class="slide" data-title="Limitaciones" data-sec="Cierre">
+<!-- 15 -->
+<section class="slide" data-title="Limitaciones y próximos pasos" data-sec="Cierre">
   <div class="kicker">Cierre</div>
-  <h2>Limitaciones</h2>
+  <h2>Limitaciones y próximos pasos</h2>
   <div class="grid2">
-    <div class="card"><h3>La clave de los CVs reales no está revisada a mano</h3><p>Las cifras de los 22 CVs reales son acuerdo con Claude Opus 5.5, no exactitud. Además la clave sigue la convención del prompt de los LLM: favorece a los LLM, como el HTML de Kaggle favorece a las reglas.</p></div>
-    <div class="card"><h3>Muestras pequeñas</h3><p>8 CVs con texto en la mitad de control y 10 archivos por formato en el banco: diferencias de menos de ~10 puntos en los campos del CV no son concluyentes.</p></div>
-    <div class="card"><h3>Datos ya muy usados</h3><p>Kaggle prueba lleva cinco usos y la mitad de control cuatro. Las reglas siguientes ya no se pueden medir sin sesgo con ellos: hacen falta CVs nuevos.</p></div>
-    <div class="card"><h3>Kaggle es una sola plantilla</h3><p>Su exactitud alta mide la plantilla, no la variedad. Las variantes en español se tradujeron con Haiku, así que su referencia no es del todo independiente de Claude.</p></div>
+    <div>
+      <h3>Limitaciones</h3>
+      <ul>
+        <li><b>La clave de los CVs reales no está revisada a mano:</b> es acuerdo con Opus, no exactitud, y sigue la convención de los LLM.</li>
+        <li><b>Muestras pequeñas:</b> 8–11 CVs de control y 10 PDFs por formato. Diferencias de menos de ~10 puntos no son concluyentes.</li>
+        <li><b>Datos ya usados:</b> Kaggle prueba lleva cinco mediciones y la mitad de control cuatro; para medir sin sesgo hacen falta CVs nuevos.</li>
+        <li><b>Kaggle es una sola plantilla,</b> y su versión en español se tradujo con un LLM.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Próximos pasos</h3>
+      <ol>
+        <li><b>OCR local</b> para que reglas y CRF lean escaneos y fotos.</li>
+        <li><b>Probar la cascada</b> y medir cuántos CVs pasarían al LLM.</li>
+        <li><b>Ejemplos con texto variado para el CRF:</b> generar descripciones sin viñetas y tablas, o etiquetar CVs reales; y extenderlo a educación y certificaciones.</li>
+        <li><b>Prueba externa</b> con diseños variados (ResumeBench) y <b>revisar la clave a mano</b>.</li>
+      </ol>
+    </div>
   </div>
   <div class="foot"><span>Cierre</span><span></span></div>
 </section>
 
-<section class="slide" data-title="Próximos pasos" data-sec="Cierre">
-  <div class="kicker">Cierre</div>
-  <h2>Próximos pasos para las técnicas tradicionales</h2>
-  <div class="grid2">
-    <ol>
-      <li><b>OCR local</b> (Tesseract o RapidOCR), para que reglas y CRF lean escaneos y fotos; medir CER/WER contra Kaggle.</li>
-      <li><b>Probar la cascada:</b> qué validaciones detectan los fallos de las reglas y cuántos CVs pasarían al LLM.</li>
-      <li><b>Variedad de contenido para el CRF:</b> generar también descripciones sin viñetas, tablas y puestos sin fechas, o etiquetar CVs reales.</li>
-      <li><b>CRF para el resto del CV</b> (educación, certificaciones), que hoy solo lo hacen las reglas.</li>
-    </ol>
-    <ol start="5">
-      <li><b>Prueba externa</b> con diseños variados y verdad en JSON (ResumeBench, 20 CVs públicos) para medir todo fuera de Kaggle.</li>
-      <li><b>Revisar la clave a mano</b> (~2 días; las hojas ya están listas).</li>
-      <li><b>Reconocimiento de entidades (NER)</b> para nombres, empresas e instituciones, y para anonimizar.</li>
-      <li><b>Base local (SQLite)</b> para almacenar y exportar.</li>
-    </ol>
-  </div>
-  <div class="foot"><span>Cierre</span><span></span></div>
-</section>
-
+<!-- 16 -->
 <section class="slide cover" data-title="Conclusiones" data-sec="Cierre">
   <div class="kicker">Conclusiones</div>
   <h2 style="font-size:40px">No siempre hace falta un LLM, pero en CVs reales todavía no se puede prescindir de él</h2>
   <div class="grid3" style="margin-top:6px">
-    <div class="card top-reglas"><h3><i class="dot c-reglas"></i>Lo que se logra sin LLM</h3><p>Una plantilla conocida casi completa (85–98 % por campo) y, en cualquier CV, contactos, idiomas y fechas al nivel de un LLM: en 0.4 s, gratis, local y explicable.</p></div>
-    <div class="card top-crf"><h3><i class="dot c-crf"></i>Lo que mejora al aprender</h3><p>Un CRF con diseños generados resuelve diseños nuevos (dos columnas: 94 %) mejor que reglas escritas a mano y que el LLM local.</p></div>
-    <div class="card top-api"><h3><i class="dot c-api"></i>Lo que todavía necesita un LLM</h3><p>La experiencia y la educación de CVs reales con diseño libre: 19 % contra 85–92 % en la experiencia, 59 % contra 92–100 % en la educación.</p></div>
+    <div class="card top-reglas"><h3><i class="dot c-reglas"></i>Lo que se logra sin LLM</h3><p>Una plantilla conocida casi completa (84–98 % por campo) y, en cualquier CV, contactos, idiomas y fechas al nivel de un LLM: en 0.4 s, gratis, local y explicable.</p></div>
+    <div class="card top-crf"><h3><i class="dot c-crf"></i>Lo que mejora al aprender</h3><p>El CRF supera a las reglas escritas a mano en la plantilla (91.8 % contra 85.5 %) y, con diseños generados, al LLM local en dos columnas (93.9 %).</p></div>
+    <div class="card top-api"><h3><i class="dot c-api"></i>Lo que todavía necesita un LLM</h3><p>La experiencia y la educación de CVs reales con diseño libre: 19 % contra 85–92 % en la experiencia y 59 % contra 92–100 % en la educación.</p></div>
   </div>
   <div class="callout ok" style="margin-top:20px; font-size:19px">El límite de las técnicas tradicionales no es el idioma ni la velocidad: es <b>generalizar a diseños y textos que no se vieron</b>. La ruta práctica es combinarlas: técnicas tradicionales para lo predecible y un LLM para el resto.</div>
   <div class="foot"><span>Código y documentos: github.com/Mario-ACL/ExtraccionCVs</span><span></span></div>
 </section>
 
-<!-- ============ APÉNDICE ============ -->
-
-<section class="slide" data-title="Apéndice: lo que se aprendió de los LLM" data-sec="Apéndice">
+<!-- 17 -->
+<section class="slide" data-title="Apéndice: bitácora de experimentos" data-sec="Apéndice">
   <div class="kicker">Apéndice</div>
-  <h2>Lo que se aprendió de los LLM</h2>
-  <div class="grid2">
+  <h2>Bitácora de los 22 experimentos</h2>
+  <div class="grid2" style="gap:4px 36px">
     <div>
-      <h3 class="t-api">API (Claude Haiku 5.5)</h3>
-      <ul>
-        <li>Mandar el PDF en lugar del texto: 82.3 % contra 72.6 % en reales</li>
-        <li>Pedir todo el CV: la cobertura del texto sube de 66 % a 96 %</li>
-        <li><b>Resolver en código lo mecánico</b> (fechas, complementos, idiomas): 85.6 % → 91.2 %, igual que el esfuerzo alto y sin costo. Es la idea de las reglas aplicada a los LLM</li>
-        <li>No sirvieron: votar entre corridas, una segunda pasada (84.6 % → 79.2 %), el esfuerzo alto (+50 % de costo)</li>
-        <li>En Kaggle todas las versiones del prompt rinden 97.6–98.3 %; en reales el orden cambia según la clave</li>
-      </ul>
-    </div>
-    <div>
-      <h3 class="t-local">Local (Qwen3.5-9B, llama.cpp)</h3>
-      <ul>
-        <li>92.4 % en el banco de Kaggle (con escaneos y fotos) y 67.8 % en los 22 reales</li>
-        <li>Errores típicos: la ciudad pegada a la empresa, la persona de contacto en lugar de la organización, puesto y empresa invertidos en diseños gráficos</li>
-        <li>El modo de razonamiento: misma exactitud, 3 veces más lento</li>
-      </ul>
-      <div class="callout warn" style="margin-top:14px; font-size:16px">Ni Opus coincide consigo mismo: sus tres claves concuerdan solo 82–85 % entre sí. Parte de lo "ganado" en reales es alinearse con convenciones, no exactitud demostrada.</div>
-    </div>
-  </div>
-  <div class="foot"><span>Apéndice</span><span></span></div>
-</section>
-
-<section class="slide" data-title="Apéndice: experimentos con reglas" data-sec="Apéndice">
-  <div class="kicker">Apéndice · bitácora</div>
-  <h2>Experimentos con técnicas tradicionales (16–22)</h2>
-  <div class="exp-lg">
-    <div class="exp"><span class="num">16</span><span class="t"><b>Ruta de reglas:</b> 80.0 % en Kaggle digital y 4.3 % en CVs reales, en 0.3 s por CV → línea base</span></div>
-    <div class="exp"><span class="num">17</span><span class="t"><b>Reglas en todo Kaggle y ablación:</b> 80.6 % y 81.1 % en 2,460 CVs no vistos; lo que más aporta es la posición (16.6 puntos)</span></div>
-    <div class="exp"><span class="num">18</span><span class="t"><b>Versión 2:</b> siete correcciones del análisis de errores; prueba de 81.1 % a 85.1 % (cargo estricto: 69.7 % → 79.3 %)</span></div>
-    <div class="exp"><span class="num">19</span><span class="t"><b>Versión 3, para CVs reales:</b> 16 reglas de la forma de 11 CVs; control de 6.5 % a 18.8 %, Kaggle sin empeorar (85.5 %)</span></div>
-    <div class="exp"><span class="num">20</span><span class="t"><b>Reglas del CV completo:</b> 47 componentes; Kaggle: título 96 %, educación 86 %; control: contactos 98 %, educación 59 %</span></div>
-    <div class="exp"><span class="num">21</span><span class="t"><b>Reglas aprendidas (CRF):</b> Kaggle prueba 91.8 % contra 85.5 %; dos columnas 6.1 %; reales 0 %</span></div>
-    <div class="exp"><span class="num">22</span><span class="t"><b>CRF con diseños generados:</b> plantillas fijas no generalizan; diseño aleatorio sí: dos columnas 93.9 %, prueba 88.2 %, reales 4.0 %</span></div>
-  </div>
-  <p class="small" style="margin-top:12px">Los experimentos 1–15 (siguiente lámina) son de los LLM. El detalle de todos está en <code>AVANCES.md</code> y en los <code>EXPERIMENTO_*.md</code> del repositorio.</p>
-  <div class="foot"><span>Apéndice · bitácora</span><span></span></div>
-</section>
-
-<section class="slide" data-title="Apéndice: experimentos con LLM" data-sec="Apéndice">
-  <div class="kicker">Apéndice · bitácora</div>
-  <h2>Experimentos con LLM (1–15)</h2>
-  <div class="grid2" style="gap:6px 40px">
-    <div>
-      <div class="exp"><span class="num">1</span><span class="t"><b>Texto contra PDF:</b> el PDF gana (82.3 % contra 72.6 % en reales)</span></div>
+      <div class="exp"><span class="num">1</span><span class="t"><b>LLM: texto contra PDF.</b> El PDF gana (82.3 % contra 72.6 %)</span></div>
       <div class="exp"><span class="num">2</span><span class="t"><b>Triage:</b> escaneos como imagen; portafolio de 44 mil a 5 mil tokens</span></div>
-      <div class="exp"><span class="num">3</span><span class="t"><b>Consistencia:</b> 97–98 % de campos iguales; "completamente correcta" varía hasta 6 puntos</span></div>
-      <div class="exp"><span class="num">4</span><span class="t"><b>Batch API:</b> 22 de 22 en 3.2 minutos, a mitad de precio</span></div>
-      <div class="exp"><span class="num">5</span><span class="t"><b>Descripción como punteros:</b> falla en dos columnas → descartado</span></div>
-      <div class="exp"><span class="num">6</span><span class="t"><b>Empresas a un catálogo:</b> 47 % ligadas, 37 % nuevas, 16 % ambiguas</span></div>
-      <div class="exp"><span class="num">7</span><span class="t"><b>Educación e idiomas:</b> +18 % de costo, sin dañar la experiencia</span></div>
-      <div class="exp"><span class="num">8</span><span class="t"><b>Todo el CV (v3):</b> cobertura del texto de 66 % a 96 %</span></div>
+      <div class="exp"><span class="num">3</span><span class="t"><b>Consistencia:</b> entre corridas varía hasta 6 puntos</span></div>
+      <div class="exp"><span class="num">4–7</span><span class="t"><b>Lote, punteros, catálogo, educación:</b> lote a mitad de precio; punteros descartados</span></div>
+      <div class="exp"><span class="num">8–9</span><span class="t"><b>Todo el CV, prompts v3–v3.3:</b> cobertura de 66 % a 96 %; 97.6–98.3 % en Kaggle</span></div>
+      <div class="exp"><span class="num">10</span><span class="t"><b>Limpieza en código:</b> 85.6 % → 91.2 %; se aplica a todas las rutas</span></div>
+      <div class="exp"><span class="num">11–12</span><span class="t"><b>Esfuerzo alto, segunda pasada:</b> no mejoran → descartados</span></div>
+      <div class="exp"><span class="num">13–15</span><span class="t"><b>Formatos con la API, ruta local:</b> API 95.9–100 %; local 92.4 % en Kaggle y 67.8 % en reales</span></div>
     </div>
     <div>
-      <div class="exp"><span class="num">9</span><span class="t"><b>Prompts v3.1–v3.3:</b> 97.6–98.3 % en Kaggle; en reales depende de la clave</span></div>
-      <div class="exp"><span class="num">10</span><span class="t"><b>Limpieza en código:</b> 85.6 % → 91.2 % → todas las rutas</span></div>
-      <div class="exp"><span class="num">11</span><span class="t"><b>Esfuerzo de razonamiento:</b> sin mejora consistente, +50 % de costo</span></div>
-      <div class="exp"><span class="num">12</span><span class="t"><b>Segunda pasada:</b> empeora (84.6 % → 79.2 %) → descartada</span></div>
-      <div class="exp"><span class="num">13</span><span class="t"><b>Formatos difíciles con la API:</b> 95.9–100 % por formato</span></div>
-      <div class="exp"><span class="num">14</span><span class="t"><b>Ruta local:</b> 92.4 % en Kaggle y 67.8 % en reales</span></div>
-      <div class="exp"><span class="num">15</span><span class="t"><b>Razonamiento local:</b> igual exactitud, 3 veces más lento → descartado</span></div>
+      <div class="exp"><span class="num">16</span><span class="t"><b>Reglas, línea base:</b> 80.0 % en Kaggle, 4.3 % en reales, 0.3 s por CV</span></div>
+      <div class="exp"><span class="num">17</span><span class="t"><b>Reglas en todo Kaggle y ablación:</b> 81.1 % en no vistos; la posición aporta más</span></div>
+      <div class="exp"><span class="num">18</span><span class="t"><b>Versión 2:</b> análisis de errores; prueba de 81.1 % a 85.1 %</span></div>
+      <div class="exp"><span class="num">19</span><span class="t"><b>Versión 3:</b> reglas para reales; control de 6.5 % a 18.8 %</span></div>
+      <div class="exp"><span class="num">20</span><span class="t"><b>CV completo:</b> 47 componentes; Kaggle 84–98 % salvo certificaciones</span></div>
+      <div class="exp"><span class="num">21</span><span class="t"><b>CRF:</b> prueba 91.8 %; dos columnas 6.1 %; reales 0 %</span></div>
+      <div class="exp"><span class="num">22</span><span class="t"><b>CRF con diseños generados:</b> dos columnas 93.9 %, prueba 88.2 %, reales 4 %</span></div>
     </div>
   </div>
-  <div class="foot"><span>Apéndice · bitácora</span><span></span></div>
+  <p class="small" style="margin-top:12px">Detalle en <code>AVANCES.md</code>, <code>REGLAS_CV_COMPLETO.md</code>, <code>EXPERIMENTO_CRF.md</code> y los demás <code>EXPERIMENTO_*.md</code> del repositorio.</p>
+  <div class="foot"><span>Apéndice</span><span></span></div>
 </section>
 
 </main>
@@ -847,8 +620,10 @@ Inglés: Avanzado (B2)   Francés: Básico</pre>
   const total = slides.length;
   let current = 0;
 
-  // Barras horizontales a partir de data-bars
+  // Barras horizontales a partir de data-bars.
+  // Valores: número = barra; null = "no se midió"; "x" = la serie no aplica en ese renglón (sin barra).
   const pct = v => (Math.round(v * 10) / 10).toFixed(1) + ' %';
+  const strip = s => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   document.querySelectorAll('[data-bars]').forEach(el => {
     const d = JSON.parse(el.dataset.bars);
     const max = d.max || 100;
@@ -859,11 +634,13 @@ Inglés: Avanzado (B2)   Francés: Básico</pre>
       html += `<div class="brow"><div class="blabel">${r.l}</div><div class="bgroup">`;
       html += d.series.map((s, k) => {
         const v = r.v[k];
-        if (v === null || v === undefined) return `<div class="bar none"><div class="track"></div><span class="bval">—</span></div>`;
-        return `<div class="bar" title="${s.n}: ${pct(v)}"><div class="track"><div class="fill ${s.c}" style="width:${v / max * 100}%"></div></div><span class="bval">${pct(v)}</span></div>`;
+        if (v === 'x') return '';
+        if (v === null || v === undefined) return `<div class="bar none"><div class="track">${s.n}: no se midió</div><span class="bval"></span></div>`;
+        return `<div class="bar" title="${strip(r.l)} · ${s.n}: ${pct(v)}"><div class="track"><div class="fill ${s.c}" style="width:${v / max * 100}%"></div></div><span class="bval">${pct(v)}</span></div>`;
       }).join('');
       html += '</div></div>';
     }
+    if (d.axis) html += '<div class="axis"><span></span><div><span>0 %</span><span>50 %</span><span>100 %</span></div><span></span></div>';
     el.innerHTML = html;
   });
 
