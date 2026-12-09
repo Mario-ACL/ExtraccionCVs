@@ -1,5 +1,7 @@
 # ExtraccionCVs
 
+**Presentación del proyecto:** [¿Hace falta un LLM para leer un CV?](https://mario-acl.github.io/ExtraccionCVs/) (GitHub Pages; el código está en [docs/index.html](docs/index.html)).
+
 Proyecto de la clase de Procesamiento de Lenguaje Natural: extraer y estructurar la información de CVs en PDF (secciones, experiencia laboral, educación, idiomas, habilidades…) y comparar tres rutas de solución:
 
 | Ruta | Cómo funciona | Kaggle (40 PDFs digitales) | Segundos por CV |
